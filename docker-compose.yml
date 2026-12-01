@@ -1,0 +1,76 @@
+# ClosetEllie Docker 编排
+#
+# 命名约定：Docker 里由我们创建的容器 / 卷 / 网络统一使用 closetEllie- 前缀；
+# 镜像名因为 Docker 规范只允许小写，统一使用 closetellie- 前缀。
+#   profiles: 默认只启动 db；--profile app 才会启动 backend + frontend。
+#   端口：5443 / 8130 / 8131 均避开了 anvil 仓库默认的 5432 / 8090 / 5173。
+
+name: closetellie
+
+services:
+  db:
+    build:
+      context: ./docker/postgres
+    image: closetellie-postgres:16-alpine
+    container_name: closetEllie-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: closetellie
+      POSTGRES_PASSWORD: closetellie
+      POSTGRES_DB: closetellie
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5443}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U closetellie -d closetellie"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: ./backend
+    image: closetellie-backend:latest
+    container_name: closetEllie-backend
+    restart: unless-stopped
+    environment:
+      ADDR: ":8130"
+      DATABASE_URL: postgres://closetellie:closetellie@db:5432/closetellie?sslmode=disable
+      UPLOAD_DIR: /data/uploads
+      MAX_UPLOAD_MB: "8"
+      ALLOWED_ORIGINS: "http://localhost:8131,http://127.0.0.1:8131"
+      TZ: Asia/Shanghai
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "${API_PORT:-8130}:8130"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+    image: closetellie-frontend:latest
+    container_name: closetEllie-frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8131}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+    name: closetEllie-pgdata
+  uploads:
+    name: closetEllie-uploads
+
+networks:
+  default:
+    name: closetEllie-net

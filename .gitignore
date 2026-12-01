@@ -1,0 +1,18 @@
+.DS_Store
+.env
+.env.local
+*.log
+
+# Go
+backend/closetEllie-api
+backend/closetEllie-dev-api
+backend/data/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Editors
+.idea/
+.vscode/
