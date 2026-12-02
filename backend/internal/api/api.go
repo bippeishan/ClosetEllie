@@ -94,6 +94,10 @@ func (s *Server) Router() http.Handler {
 
 		r.Get("/api/weather/current", s.currentWeather)
 		r.Get("/api/weather/search", s.searchWeatherCities)
+		r.Get("/api/yuanbao/account", s.getYuanbaoAccount)
+		r.Get("/api/yuanbao/ledger", s.listYuanbaoLedger)
+		r.Get("/api/wardrobe/capacity", s.getWardrobeCapacity)
+		r.Post("/api/wardrobe/capacity/expand", s.expandWardrobe)
 		r.Get("/api/suggest", s.suggest)
 		r.Get("/api/stats", s.stats)
 	})

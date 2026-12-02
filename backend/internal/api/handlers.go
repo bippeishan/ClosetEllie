@@ -13,6 +13,50 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
+func (s *Server) getYuanbaoAccount(w http.ResponseWriter, r *http.Request) {
+	account, err := s.store.GetYuanbaoAccount(r.Context(), currentUser(r).ID)
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, account)
+}
+
+func (s *Server) listYuanbaoLedger(w http.ResponseWriter, r *http.Request) {
+	entries, err := s.store.ListYuanbaoLedger(r.Context(), currentUser(r).ID, 20)
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, entries)
+}
+
+func (s *Server) getWardrobeCapacity(w http.ResponseWriter, r *http.Request) {
+	capacity, err := s.store.GetWardrobeCapacity(r.Context(), currentUser(r).ID, currentFamilyID(r))
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, capacity)
+}
+
+func (s *Server) expandWardrobe(w http.ResponseWriter, r *http.Request) {
+	var in models.WardrobeExpansion
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	capacity, cost, err := s.store.ExpandWardrobe(r.Context(), currentUser(r).ID, currentFamilyID(r), in.Slots)
+	if err != nil {
+		if strings.Contains(err.Error(), "元宝") || strings.Contains(err.Error(), "容量") {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
+		handleStoreError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"capacity": capacity, "cost": cost})
+}
+
 func (s *Server) listBabies(w http.ResponseWriter, r *http.Request) {
 	babies, err := s.store.ListBabies(r.Context(), currentFamilyID(r))
 	if err != nil {
@@ -225,8 +269,12 @@ func (s *Server) createGarment(w http.ResponseWriter, r *http.Request) {
 		handleStoreError(w, err)
 		return
 	}
-	garment, err := s.store.CreateGarment(r.Context(), currentFamilyID(r), currentUser(r).ID, in)
+	garment, err := s.store.CreateGarmentWithCapacity(r.Context(), currentFamilyID(r), currentUser(r).ID, in)
 	if err != nil {
+		if strings.Contains(err.Error(), "容量") {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		handleStoreError(w, err)
 		return
 	}
@@ -251,8 +299,12 @@ func (s *Server) updateGarment(w http.ResponseWriter, r *http.Request) {
 		handleStoreError(w, err)
 		return
 	}
-	garment, err := s.store.UpdateGarment(r.Context(), currentFamilyID(r), chi.URLParam(r, "id"), in)
+	garment, err := s.store.UpdateGarmentWithCapacity(r.Context(), currentFamilyID(r), currentUser(r).ID, chi.URLParam(r, "id"), in)
 	if err != nil {
+		if strings.Contains(err.Error(), "容量") {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		handleStoreError(w, err)
 		return
 	}

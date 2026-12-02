@@ -96,7 +96,31 @@ export interface SizeReminder {
   message: string;
 }
 
-export interface GrowthMeasurementInput {
+export interface WardrobeCapacity {
+  usedSlots: number;
+  freeSlots: number;
+  purchasedSlots: number;
+  totalSlots: number;
+  nextSlotPrice: number;
+}
+
+
+  balance: number;
+  updatedAt: string;
+}
+
+export interface YuanbaoLedgerEntry {
+  id: string;
+  amount: number;
+  direction: 'earn' | 'spend';
+  source: string;
+  referenceId: string;
+  balanceAfter: number;
+  description: string;
+  createdAt: string;
+}
+
+
   measuredOn: string;
   heightCm: number;
   weightKg: number | null;

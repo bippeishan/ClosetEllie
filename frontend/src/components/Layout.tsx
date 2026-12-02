@@ -83,7 +83,7 @@ function NavItems({ mobile = false, showAdmin = false }: { mobile?: boolean; sho
 }
 
 export default function Layout() {
-  const { user, family, selectedBaby, logout } = useApp();
+  const { user, family, selectedBaby, logout, yuanbao } = useApp();
 
   return (
     <div className="min-h-screen">
@@ -121,6 +121,11 @@ export default function Layout() {
               </button>
             </div>
           )}
+              <div className="mb-3 flex items-center justify-between rounded-2xl border border-butter-300/60 bg-butter-100/60 px-3 py-2.5">
+                <span className="text-[10px] font-medium text-amber-800">🪙 元宝余额</span>
+                <span className="text-sm font-semibold tabular-nums text-amber-900">{yuanbao?.balance ?? 0}</span>
+              </div>
+
           <div className="relative overflow-hidden rounded-[24px] border border-clay-200/70 bg-gradient-to-br from-cream-100 via-clay-100 to-rose-100 p-5">
             <div className="absolute -right-3 -top-4 h-20 w-20 rounded-full bg-white/40 blur-xl" />
             <ElephantLogo className="animate-floaty mb-3 h-12 w-12" />
@@ -148,12 +153,16 @@ export default function Layout() {
               <div className="mt-0.5 text-[9px] uppercase tracking-[0.2em] text-ink-300">ClosetEllie</div>
             </div>
           </div>
-          {selectedBaby && (
+          <div className="flex items-center gap-2.5">
+            <span className="rounded-full border border-butter-300/60 bg-butter-100/70 px-2.5 py-1 text-[10px] font-medium text-amber-800">🪙 {yuanbao?.balance ?? 0}</span>
+            {selectedBaby && (
             <div className="flex items-center gap-1.5 rounded-full border border-ink-900/10 bg-white/70 px-2.5 py-1.5 text-xs text-ink-700">
               <span className="text-base leading-none">{selectedBaby.avatar}</span>
               {selectedBaby.name}
             </div>
-          )}
+            )}
+          </div>
+
         </header>
 
         <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">

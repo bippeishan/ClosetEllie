@@ -8,7 +8,7 @@ import GarmentCard from '../components/GarmentCard';
 import GarmentForm from '../components/GarmentForm';
 import { HeartIcon, PlusIcon, SearchIcon } from '../components/Icons';
 import PageHeader from '../components/PageHeader';
-import type { Category, Garment, GarmentInput, GarmentStatus, Season } from '../types';
+import type { Category, Garment, GarmentInput, GarmentStatus, Season, WardrobeCapacity } from '../types';
 import { CATEGORIES, SEASONS, STATUS_META } from '../types';
 import { cn, errorMessage } from '../utils';
 
@@ -32,6 +32,7 @@ function toInput(garment: Garment): GarmentInput {
 
 export default function ClosetPage() {
   const { selectedBabyId, refreshBabies, notify } = useApp();
+  const [capacity, setCapacity] = useState<WardrobeCapacity | null>(null);
   const [garments, setGarments] = useState<Garment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -83,7 +84,30 @@ export default function ClosetPage() {
     void load();
   }, [load, version]);
 
-  const filtersActive = Boolean(category || season || status || query || favoriteOnly);
+  useEffect(() => {
+    void (async () => {
+      try { setCapacity(await api.wardrobe.capacity()); } catch { setCapacity(null); }
+    })();
+  }, [notify, version]);
+
+  const expandWardrobe = async () => {
+    const raw = window.prompt(`增加几格？当前每格 ${capacity?.nextSlotPrice ?? 1} 元宝起步`, '10');
+    if (!raw) return;
+    const slots = Number(raw);
+    if (!Number.isInteger(slots) || slots < 1 || slots > 1000) {
+      notify('扩容格数需要填写 1 到 1000 的整数', 'error');
+      return;
+    }
+    try {
+      const result = await api.wardrobe.expand(slots);
+      setCapacity(result.capacity);
+      notify(`已增加 ${slots} 格，消耗 ${result.cost} 个元宝`);
+    } catch (requestError) {
+      notify(errorMessage(requestError), 'error');
+    }
+  };
+
+
 
   const resetFilters = () => {
     setSearch('');
@@ -157,9 +181,9 @@ export default function ClosetPage() {
               <HeartIcon className="h-4 w-4" filled={favoriteOnly} />
               只看最爱
             </button>
-            <button type="button" className="btn-primary" onClick={openCreate} disabled={!selectedBabyId}>
+            <button type="button" className="btn-primary" onClick={openCreate} disabled={!selectedBabyId || (capacity !== null && capacity.freeSlots <= 0)}>
               <PlusIcon className="h-4 w-4" />
-              录入新衣
+              {capacity?.freeSlots === 0 ? '容量已满' : '录入新衣'}
             </button>
           </>
         }
@@ -168,6 +192,20 @@ export default function ClosetPage() {
       <div className="animate-fade-up" style={{ animationDelay: '60ms' }}>
         <BabyPicker />
       </div>
+
+      <div className="animate-fade-up flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-butter-300/60 bg-butter-100/55 px-4 py-3" style={{ animationDelay: '80ms' }}>
+        <div>
+          <div className="text-[11px] font-semibold text-amber-900">🧺 衣橱容量</div>
+          <div className="mt-1 text-[10.5px] text-amber-900/65">
+            {capacity ? `${capacity.usedSlots} / ${capacity.totalSlots} 格 · 还可放 ${capacity.freeSlots} 件` : '容量读取中…'}
+          </div>
+        </div>
+        <button type="button" className="btn-ghost !border-amber-900/10 !bg-white/60 !px-3 !py-2 text-[11px]" onClick={() => void expandWardrobe()}>
+          扩容 · {capacity?.nextSlotPrice ?? 1} 元宝/格起
+        </button>
+      </div>
+
+
 
       <section
         className="card animate-fade-up space-y-3 p-3.5 sm:p-4"

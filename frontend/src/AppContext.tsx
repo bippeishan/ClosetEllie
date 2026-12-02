@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { api } from './api';
-import type { Baby, Family, User } from './types';
+import type { Baby, Family, User, YuanbaoAccount } from './types';
 import { errorMessage } from './utils';
 import { CheckIcon, CloseIcon } from './components/Icons';
 
@@ -23,6 +23,7 @@ interface Toast {
 
 interface AppContextValue {
   user: User | null;
+  yuanbao: YuanbaoAccount | null;
   family: Family | null;
   authLoading: boolean;
   babies: Baby[];
@@ -42,6 +43,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [yuanbao, setYuanbao] = useState<YuanbaoAccount | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [babies, setBabies] = useState<Baby[]>([]);
@@ -93,6 +95,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!cancelled && payload.user && payload.family) {
           setUser(payload.user);
           setFamily(payload.family);
+          void api.yuanbao.account().then(setYuanbao).catch(() => undefined);
         }
       } catch {
         // 401 is the normal logged-out state.
@@ -148,6 +151,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const payload = await api.auth.login({ email, password });
     setUser(payload.user);
     setFamily(payload.family);
+    setYuanbao(await api.yuanbao.account());
   }, []);
 
   const register = useCallback(
@@ -155,6 +159,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const payload = await api.auth.register(input);
       setUser(payload.user);
       setFamily(payload.family);
+      setYuanbao(await api.yuanbao.account());
     },
     [],
   );
@@ -165,6 +170,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } finally {
       setUser(null);
       setFamily(null);
+      setYuanbao(null);
       setBabies([]);
       setSelectedBabyId('');
     }
@@ -178,6 +184,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppContextValue>(
     () => ({
       user,
+      yuanbao,
       family,
       authLoading,
       babies,
@@ -194,6 +201,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       user,
+      yuanbao,
       family,
       authLoading,
       babies,

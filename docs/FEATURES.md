@@ -56,7 +56,7 @@
 | 智能录入 | 拍照识别、吊牌 OCR、自然语言 | P2 | ⬜ |
 | 数据与隐私 | 导出、备份、注销、权限 | P1 | ⬜ |
 | 多端与离线 | PWA、离线查看、推送 | P2 | ⬜ |
-| 运营与商业化 | 订阅、二手、内容、管理后台 | P2 | ⬜ |
+| 运营与商业化 | 元宝虚拟产品、衣橱容量、订阅、二手、内容、管理后台 | P2 | 🟡 |
 
 ---
 
@@ -293,6 +293,16 @@
 
 ### 3.12 运营与商业化 · P2（可选）
 
+- [x] 元宝账户与余额
+- [ ] 平台物品兑换：使用元宝购买平台内物品
+- [ ] 充值购买元宝
+- [ ] 看视频获取元宝
+- [ ] 参加活动获取元宝
+- [x] 衣橱容量网格：一件衣物占一格
+- [x] 每个用户免费拥有 30 格
+- [x] 使用元宝购买额外容量
+- [x] 容量阶梯价格：每增加 10 格，单格价格递增 1 元宝
+- [x] 容量达到上限时阻止新增衣物并引导扩容
 - [ ] 多家庭订阅 / 高级功能
 - [ ] 家庭共享邀请裂变
 - [ ] 二手转赠 / 闲置交换
@@ -303,7 +313,7 @@
 - [ ] 埋点与实验平台
 - [ ] 客服与反馈入口
 
-> 如果是自用项目，3.12 可以全部不做。先把「录入顺、推荐准、记录快」做好，比堆功能更重要。
+> 已实现元宝账户、余额展示和衣橱容量扩容基础流程；充值、视频、活动获取元宝及平台物品兑换仍未实现。
 
 ---
 
@@ -355,7 +365,7 @@
 4. PWA / 离线 / Push
 5. 二宝传承与转赠
 6. 年度成长报告与分享
-7. 二手 / 社区 / 订阅等商业化探索
+7. 二手 / 社区 / 订阅 / 元宝等商业化探索
 
 ---
 
@@ -404,6 +414,9 @@ OutfitItem      穿搭 ↔ 衣物
 WearLog         实际穿着记录（可关联 Outfit 或单件）
 LaundryLog      洗护记录
 SizeRecord      身高体重与尺码记录
+YuanbaoAccount   平台元宝账户与余额
+YuanbaoLedger    元宝获取、消费与变动流水
+PlatformItem     可使用元宝兑换的平台物品
 Reminder        提醒
 Preference      家庭 / 宝宝偏好
 ```
@@ -414,6 +427,9 @@ Preference      家庭 / 宝宝偏好
 - `Outfit`：`family_id`、`baby_id`、`worn_on`、`occasion`、`weather`、`temperature`、`source`、`created_by`、`caregiver_id`、`feedback`
 - `WearLog`：`garment_id`、`worn_on`、`outfit_id`、`cost_per_wear`
 - `SizeRecord`：`baby_id`、`measured_on`、`height_cm`、`weight_kg`、`shoe_size`
+- `YuanbaoAccount`：`user_id`、`balance`、`updated_at`
+- `YuanbaoLedger`：`user_id`、`amount`、`direction`、`source`、`reference_id`、`created_at`
+- `PlatformItem`：`name`、`price_yuanbao`、`stock`、`status`
 
 ---
 

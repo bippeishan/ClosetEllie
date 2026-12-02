@@ -204,6 +204,32 @@ type OperationLog struct {
 	CreatedAt  time.Time       `json:"createdAt"`
 }
 
+type WardrobeCapacity struct {
+	UsedSlots      int   `json:"usedSlots"`
+	FreeSlots      int   `json:"freeSlots"`
+	PurchasedSlots int   `json:"purchasedSlots"`
+	TotalSlots     int   `json:"totalSlots"`
+	NextSlotPrice  int64 `json:"nextSlotPrice"`
+}
+
+type WardrobeExpansion struct {
+	Slots int `json:"slots"`
+}
+type YuanbaoAccount struct {
+	Balance   int64     `json:"balance"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+type YuanbaoLedgerEntry struct {
+	ID           string    `json:"id"`
+	Amount       int64     `json:"amount"`
+	Direction    string    `json:"direction"`
+	Source       string    `json:"source"`
+	ReferenceID  string    `json:"referenceId"`
+	BalanceAfter int64     `json:"balanceAfter"`
+	Description  string    `json:"description"`
+	CreatedAt    time.Time `json:"createdAt"`
+}
 type PlatformSettings struct {
 	SMTPHost               string    `json:"smtpHost"`
 	SMTPPort               int       `json:"smtpPort"`

@@ -199,6 +199,10 @@ Base URL：`http://localhost:8130`（Vite / Nginx 都会代理 `/api` 与 `/uplo
 | GET / PUT / DELETE | `/api/garments/{id}` | 单件衣服 |
 | GET | `/api/weather/current?latitude=&longitude=&location=` | 获取当前位置天气（Open-Meteo，服务端 10 分钟缓存） |
 | GET | `/api/weather/search?q=` | 搜索城市并手动选择天气地点 |
+| GET | `/api/yuanbao/account` | 获取当前用户元宝余额 |
+| GET | `/api/yuanbao/ledger` | 获取当前用户最近元宝流水 |
+| GET | `/api/wardrobe/capacity` | 获取当前用户衣橱容量与占用格数 |
+| POST | `/api/wardrobe/capacity/expand` | 使用元宝扩展衣橱容量 |
 | GET | `/api/suggest?baby_id=&date=&occasion=&weather=&temperature=&exclude=&refresh=` | 生成一套推荐（不落库） |
 | GET | `/api/outfits?baby_id=&from=&to=&limit=` | 穿搭记录（含单品） |
 | POST | `/api/outfits` | 保存一套穿搭 |

@@ -289,6 +289,36 @@ func (s *Store) CreateGarment(ctx context.Context, familyID, createdBy string, i
 	return s.GetGarment(ctx, familyID, id)
 }
 
+func (s *Store) UpdateGarmentWithCapacity(ctx context.Context, familyID, userID, id string, in models.GarmentInput) (models.Garment, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return models.Garment{}, err
+	}
+	defer tx.Rollback(ctx)
+	var oldStatus string
+	if err := tx.QueryRow(ctx, `SELECT status FROM garments WHERE id = $1::uuid AND family_id = $2 FOR UPDATE`, id, familyID).Scan(&oldStatus); err != nil {
+		return models.Garment{}, err
+	}
+	if oldStatus == "retired" && in.Status != "retired" {
+		var purchased, used int
+		if err := tx.QueryRow(ctx, `SELECT purchased_slots FROM wardrobe_capacities WHERE user_id = $1::uuid FOR UPDATE`, userID).Scan(&purchased); err != nil {
+			return models.Garment{}, err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM garments WHERE family_id = $1 AND status <> 'retired'`, familyID).Scan(&used); err != nil {
+			return models.Garment{}, err
+		}
+		if used >= freeWardrobeSlots+purchased {
+			return models.Garment{}, fmt.Errorf("衣橱容量已满（%d/%d 格），请先扩容或移除已退役衣物", used, freeWardrobeSlots+purchased)
+		}
+	}
+	if _, err := tx.Exec(ctx, `UPDATE garments SET baby_id = $3::uuid, name = $4, category = $5, color = $6, brand = $7, size = $8, season = $9, material = $10, warmth = $11, status = $12, image_url = $13, notes = $14, favorite = $15, updated_at = now() WHERE id = $2::uuid AND family_id = $1`, familyID, id, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season, in.Material, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite); err != nil {
+		return models.Garment{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return models.Garment{}, err
+	}
+	return s.GetGarment(ctx, familyID, id)
+}
 func (s *Store) UpdateGarment(ctx context.Context, familyID, id string, in models.GarmentInput) (models.Garment, error) {
 	tag, err := s.pool.Exec(ctx, `
 		UPDATE garments SET

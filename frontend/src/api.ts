@@ -20,6 +20,9 @@ import type {
   Stats,
   WeatherCurrent,
   WeatherLocation,
+  WardrobeCapacity,
+  YuanbaoAccount,
+  YuanbaoLedgerEntry,
 } from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? '';
@@ -152,6 +155,14 @@ export const api = {
       request<WeatherCurrent>(`/api/weather/current${query({ latitude, longitude, location })}`),
     search: (name: string) =>
       request<WeatherLocation[]>(`/api/weather/search${query({ q: name })}`),
+  },
+  wardrobe: {
+    capacity: () => request<WardrobeCapacity>('/api/wardrobe/capacity'),
+    expand: (slots: number) => request<{ capacity: WardrobeCapacity; cost: number }>('/api/wardrobe/capacity/expand', { method: 'POST', body: JSON.stringify({ slots }) }),
+  },
+  yuanbao: {
+    account: () => request<YuanbaoAccount>('/api/yuanbao/account'),
+    ledger: () => request<YuanbaoLedgerEntry[]>('/api/yuanbao/ledger'),
   },
   suggest: (params: {
     babyId?: string;
