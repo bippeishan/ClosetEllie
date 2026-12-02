@@ -26,6 +26,8 @@ interface FormState {
   size: string;
   season: Season;
   material: string;
+  pattern: string;
+  fit: string;
   warmth: number;
   status: GarmentStatus;
   imageUrl: string;
@@ -63,6 +65,8 @@ function initialState(garment: Garment | null, defaultBabyId: string | null): Fo
       size: garment.size,
       season: garment.season,
       material: garment.material,
+      pattern: garment.pattern,
+      fit: garment.fit,
       warmth: garment.warmth,
       status: garment.status,
       imageUrl: garment.imageUrl,
@@ -79,6 +83,8 @@ function initialState(garment: Garment | null, defaultBabyId: string | null): Fo
     size: '',
     season: '四季',
     material: '',
+    pattern: '',
+    fit: '',
     warmth: 2,
     status: 'in_closet',
     imageUrl: '',
@@ -124,6 +130,8 @@ export default function GarmentForm({
     size: form.size,
     season: form.season,
     material: form.material,
+    pattern: form.pattern,
+    fit: form.fit,
     warmth: form.warmth,
     status: form.status,
     imageUrl: form.imageUrl,
@@ -142,6 +150,20 @@ export default function GarmentForm({
     try {
       const result = await api.upload(file);
       update('imageUrl', result.url);
+      try {
+        const recognized = await api.garments.recognize(result.url);
+        setForm((current) => ({
+          ...current,
+          imageUrl: result.url,
+          category: CATEGORIES.includes(recognized.category as Category) ? recognized.category as Category : current.category,
+          color: recognized.color || current.color,
+          pattern: recognized.pattern || current.pattern,
+          fit: recognized.fit || current.fit,
+        }));
+        notify(recognized.message);
+      } catch (recognitionError) {
+        notify(`照片已上传，识别结果暂不可用：${errorMessage(recognitionError)}`, 'error');
+      }
     } catch (uploadError) {
       notify(errorMessage(uploadError), 'error');
     } finally {
@@ -170,6 +192,8 @@ export default function GarmentForm({
         size: form.size.trim(),
         season: form.season,
         material: form.material.trim(),
+        pattern: form.pattern,
+        fit: form.fit,
         warmth: form.warmth,
         status: form.status,
         imageUrl: form.imageUrl,
@@ -248,6 +272,7 @@ export default function GarmentForm({
             ref={fileRef}
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
+            capture="environment"
             className="hidden"
             onChange={onUpload}
           />
@@ -350,6 +375,23 @@ export default function GarmentForm({
                 placeholder="90cm / 2-3岁"
                 maxLength={20}
               />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label" htmlFor="garment-pattern">图案</label>
+              <select id="garment-pattern" className="field" value={form.pattern} onChange={(event) => update('pattern', event.target.value)}>
+                <option value="">未指定</option>
+                {['纯色', '条纹', '碎花', '卡通', '格子'].map((pattern) => <option key={pattern} value={pattern}>{pattern}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="label" htmlFor="garment-fit">版型</label>
+              <select id="garment-fit" className="field" value={form.fit} onChange={(event) => update('fit', event.target.value)}>
+                <option value="">未指定</option>
+                {['宽松', '合身', '紧身'].map((fit) => <option key={fit} value={fit}>{fit}</option>)}
+              </select>
             </div>
           </div>
 

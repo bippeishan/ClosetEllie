@@ -81,6 +81,12 @@ export interface Baby {
   avatar: string;
   heightCm: number | null;
   weightKg: number | null;
+  headCircumferenceCm: number | null;
+  shoeSize: string;
+  clothingSize: string;
+  temperaturePreference: string;
+  stylePreference: string;
+  materialSensitivity: string;
   notes: string;
   garmentCount: number;
   createdAt: string;
@@ -103,8 +109,7 @@ export interface WardrobeCapacity {
   totalSlots: number;
   nextSlotPrice: number;
 }
-
-
+export interface YuanbaoAccount {
   balance: number;
   updatedAt: string;
 }
@@ -119,8 +124,7 @@ export interface YuanbaoLedgerEntry {
   description: string;
   createdAt: string;
 }
-
-
+export interface GrowthMeasurementInput {
   measuredOn: string;
   heightCm: number;
   weightKg: number | null;
@@ -152,6 +156,12 @@ export interface BabyInput {
   avatar: string;
   heightCm: number | null;
   weightKg: number | null;
+  headCircumferenceCm: number | null;
+  shoeSize: string;
+  clothingSize: string;
+  temperaturePreference: string;
+  stylePreference: string;
+  materialSensitivity: string;
   notes: string;
 }
 
@@ -160,6 +170,16 @@ export type Season = '春' | '夏' | '秋' | '冬' | '四季';
 export type GarmentStatus = 'in_closet' | 'laundry' | 'retired';
 export type Occasion = '居家' | '外出' | '睡觉' | '运动' | '聚会';
 export type Weather = '晴' | '多云' | '雨' | '雪';
+
+export interface GarmentRecognition {
+  imageUrl: string;
+  category: string;
+  color: string;
+  pattern: string;
+  fit: string;
+  confidence: number;
+  message: string;
+}
 
 export interface Garment {
   id: string;
@@ -171,6 +191,8 @@ export interface Garment {
   size: string;
   season: Season;
   material: string;
+  pattern: string;
+  fit: string;
   warmth: number;
   status: GarmentStatus;
   imageUrl: string;
@@ -190,6 +212,8 @@ export interface GarmentInput {
   size: string;
   season: Season;
   material: string;
+  pattern: string;
+  fit: string;
   warmth: number;
   status: GarmentStatus;
   imageUrl: string;

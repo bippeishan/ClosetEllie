@@ -458,7 +458,8 @@ func (s *Server) suggest(w http.ResponseWriter, r *http.Request) {
 		badRequest(w, "请选择宝宝")
 		return
 	}
-	if _, err := s.store.GetBaby(r.Context(), currentFamilyID(r), babyID); err != nil {
+	baby, err := s.store.GetBaby(r.Context(), currentFamilyID(r), babyID)
+	if err != nil {
 		if store.IsNotFound(err) {
 			badRequest(w, "宝宝不存在")
 			return
@@ -511,6 +512,7 @@ func (s *Server) suggest(w http.ResponseWriter, r *http.Request) {
 		Temperature: temperature,
 		Exclude:     exclude,
 		Refresh:     refresh,
+		HeightCm:    baby.HeightCm,
 	})
 	if len(suggestion.Items) == 0 {
 		suggestion.Tips = []string{"衣橱还是空的，先去「我的衣橱」录入几件衣服吧。"}

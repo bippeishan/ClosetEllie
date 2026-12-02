@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -19,6 +20,7 @@ type Params struct {
 	Temperature int
 	Exclude     []string
 	Refresh     int64
+	HeightCm    *float64
 }
 
 type slot struct {
@@ -76,6 +78,15 @@ func Suggest(garments []models.Garment, p Params) models.Suggestion {
 		scored := make(map[string]float64, len(candidates))
 		for _, g := range candidates {
 			scored[g.ID] = score(g, season, target, p.Date, excluded, rng)
+			if colorCoherence(g, items) {
+				scored[g.ID] += 8
+			}
+			if styleCoherence(g, items) {
+				scored[g.ID] += 7
+			}
+			if p.HeightCm != nil {
+				scored[g.ID] += sizeFit(g.Size, *p.HeightCm)
+			}
 		}
 		sort.SliceStable(candidates, func(i, j int) bool {
 			return scored[candidates[i].ID] > scored[candidates[j].ID]
@@ -249,6 +260,69 @@ func filterByCategory(garments []models.Garment, categories []string, used map[s
 	return result
 }
 
+func colorCoherence(candidate models.Garment, selected []models.Garment) bool {
+	if len(selected) == 0 || candidate.Color == "" {
+		return false
+	}
+	family := colorFamily(candidate.Color)
+	for _, item := range selected {
+		if family != "" && family == colorFamily(item.Color) {
+			return true
+		}
+	}
+	return family == "neutral"
+}
+
+func colorFamily(color string) string {
+	for _, token := range []string{"白", "米", "奶油", "灰", "黑", "燕麦", "卡其", "棕", "咖"} {
+		if strings.Contains(color, token) {
+			return "neutral"
+		}
+	}
+	for key, tokens := range map[string][]string{"blue": {"蓝", "青"}, "red": {"红", "粉", "紫"}, "green": {"绿"}, "yellow": {"黄", "橙"}} {
+		for _, token := range tokens {
+			if strings.Contains(color, token) {
+				return key
+			}
+		}
+	}
+	return ""
+}
+
+func styleCoherence(candidate models.Garment, selected []models.Garment) bool {
+	for _, item := range selected {
+		if candidate.Fit != "" && item.Fit != "" && candidate.Fit == item.Fit {
+			return true
+		}
+		if candidate.Pattern != "" && item.Pattern != "" && (candidate.Pattern == item.Pattern || candidate.Pattern == "纯色" || item.Pattern == "纯色") {
+			return true
+		}
+	}
+	return false
+}
+
+func sizeFit(size string, height float64) float64 {
+	values := regexp.MustCompile(`[0-9]+(?:\.[0-9]+)?`).FindAllString(size, -1)
+	if len(values) == 0 {
+		return 0
+	}
+	cm, err := strconv.ParseFloat(values[0], 64)
+	if err != nil || cm < 40 || cm > 180 {
+		return 0
+	}
+	diff := cm - height
+	switch {
+	case diff >= 0 && diff <= 10:
+		return 14
+	case diff > 10 && diff <= 20:
+		return 5
+	case diff < 0 && diff >= -5:
+		return -8
+	default:
+		return -18
+	}
+}
+
 func score(g models.Garment, season string, target float64, date string, excluded map[string]bool, rng *rand.Rand) float64 {
 	s := 50.0
 	switch {
@@ -264,6 +338,10 @@ func score(g models.Garment, season string, target float64, date string, exclude
 	s -= diff*28 + diff*diff*6
 	if g.Favorite {
 		s += 14
+	}
+	// Attribute-fit bonuses are intentionally modest: incomplete garment metadata should not dominate weather fit.
+	if g.Pattern == "纯色" || g.Fit == "合身" {
+		s += 2
 	}
 	if excluded[g.ID] {
 		s -= 200

@@ -83,6 +83,8 @@ export default function GarmentCard({
           <span className="tag">{garment.category}</span>
           <span className="tag">{garment.season}</span>
           {garment.size && <span className="tag">{garment.size}</span>}
+          {garment.pattern && <span className="tag">{garment.pattern}</span>}
+          {garment.fit && <span className="tag">{garment.fit}</span>}
         </div>
         <div className="mt-2.5 flex items-center justify-between">
           <div className="flex items-center gap-1.5" title={`保暖等级 ${garment.warmth}/5`}>

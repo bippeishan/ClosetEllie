@@ -46,27 +46,39 @@ type AuthPayload struct {
 }
 
 type Baby struct {
-	ID           string    `json:"id"`
-	Name         string    `json:"name"`
-	Birthday     *string   `json:"birthday"`
-	Gender       string    `json:"gender"`
-	Avatar       string    `json:"avatar"`
-	HeightCm     *float64  `json:"heightCm"`
-	WeightKg     *float64  `json:"weightKg"`
-	Notes        string    `json:"notes"`
-	GarmentCount int       `json:"garmentCount"`
-	CreatedAt    time.Time `json:"createdAt"`
-	UpdatedAt    time.Time `json:"updatedAt"`
+	ID                    string    `json:"id"`
+	Name                  string    `json:"name"`
+	Birthday              *string   `json:"birthday"`
+	Gender                string    `json:"gender"`
+	Avatar                string    `json:"avatar"`
+	HeightCm              *float64  `json:"heightCm"`
+	WeightKg              *float64  `json:"weightKg"`
+	HeadCircumferenceCm   *float64  `json:"headCircumferenceCm"`
+	ShoeSize              string    `json:"shoeSize"`
+	ClothingSize          string    `json:"clothingSize"`
+	TemperaturePreference string    `json:"temperaturePreference"`
+	StylePreference       string    `json:"stylePreference"`
+	MaterialSensitivity   string    `json:"materialSensitivity"`
+	Notes                 string    `json:"notes"`
+	GarmentCount          int       `json:"garmentCount"`
+	CreatedAt             time.Time `json:"createdAt"`
+	UpdatedAt             time.Time `json:"updatedAt"`
 }
 
 type BabyInput struct {
-	Name     string   `json:"name"`
-	Birthday *string  `json:"birthday"`
-	Gender   string   `json:"gender"`
-	Avatar   string   `json:"avatar"`
-	HeightCm *float64 `json:"heightCm"`
-	WeightKg *float64 `json:"weightKg"`
-	Notes    string   `json:"notes"`
+	Name                  string   `json:"name"`
+	Birthday              *string  `json:"birthday"`
+	Gender                string   `json:"gender"`
+	Avatar                string   `json:"avatar"`
+	HeightCm              *float64 `json:"heightCm"`
+	WeightKg              *float64 `json:"weightKg"`
+	HeadCircumferenceCm   *float64 `json:"headCircumferenceCm"`
+	ShoeSize              string   `json:"shoeSize"`
+	ClothingSize          string   `json:"clothingSize"`
+	TemperaturePreference string   `json:"temperaturePreference"`
+	StylePreference       string   `json:"stylePreference"`
+	MaterialSensitivity   string   `json:"materialSensitivity"`
+	Notes                 string   `json:"notes"`
 }
 
 type SizeReminder struct {
@@ -113,6 +125,8 @@ type Garment struct {
 	Size      string    `json:"size"`
 	Season    string    `json:"season"`
 	Material  string    `json:"material"`
+	Pattern   string    `json:"pattern"`
+	Fit       string    `json:"fit"`
 	Warmth    int       `json:"warmth"`
 	Status    string    `json:"status"`
 	ImageURL  string    `json:"imageUrl"`
@@ -132,6 +146,8 @@ type GarmentInput struct {
 	Size     string `json:"size"`
 	Season   string `json:"season"`
 	Material string `json:"material"`
+	Pattern  string `json:"pattern"`
+	Fit      string `json:"fit"`
 	Warmth   int    `json:"warmth"`
 	Status   string `json:"status"`
 	ImageURL string `json:"imageUrl"`
@@ -139,6 +155,15 @@ type GarmentInput struct {
 	Favorite bool   `json:"favorite"`
 }
 
+type GarmentRecognition struct {
+	ImageURL   string  `json:"imageUrl"`
+	Category   string  `json:"category"`
+	Color      string  `json:"color"`
+	Pattern    string  `json:"pattern"`
+	Fit        string  `json:"fit"`
+	Confidence float64 `json:"confidence"`
+	Message    string  `json:"message"`
+}
 type Outfit struct {
 	ID          string    `json:"id"`
 	BabyID      string    `json:"babyId"`

@@ -58,6 +58,9 @@ export default function HomePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
+  const [lockedItems, setLockedItems] = useState<Record<string, boolean>>({});
+  const [replacingId, setReplacingId] = useState('');
+  const [feedback, setFeedback] = useState('');
 
   const babyId = selectedBabyId || undefined;
 
@@ -146,7 +149,14 @@ export default function HomePage() {
           temperature,
           refresh: 0,
         });
-        if (!cancelled) setSuggestion(result);
+        if (!cancelled) {
+          setSuggestion((current) => {
+            if (!current || Object.keys(lockedItems).length === 0) return result;
+            const locked = current.items.filter((item) => lockedItems[item.id]);
+            const merged = [...locked, ...result.items.filter((item) => !lockedItems[item.id] && !locked.some((entry) => entry.category === item.category))];
+            return { ...result, items: merged };
+          });
+        }
       } catch (requestError) {
         if (!cancelled) setError(errorMessage(requestError));
       } finally {
@@ -157,7 +167,7 @@ export default function HomePage() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [babyId, occasion, weather, temperature, loadingBabies]);
+  }, [babyId, occasion, weather, temperature, loadingBabies, lockedItems]);
 
   useEffect(() => {
     if (loadingBabies) return;
@@ -199,13 +209,13 @@ export default function HomePage() {
         exclude: suggestion?.items.map((item) => item.id),
         refresh: Date.now() % 100000,
       });
-      setSuggestion(result);
+      setSuggestion(keepLockedItems(result));
     } catch (requestError) {
       notify(errorMessage(requestError), 'error');
     } finally {
       setRefreshing(false);
     }
-  }, [babyId, occasion, weather, temperature, suggestion, notify]);
+  }, [babyId, occasion, weather, temperature, suggestion, lockedItems, notify]);
 
   const saveOutfit = async () => {
     if (!selectedBabyId || !suggestion || suggestion.items.length === 0) return;
@@ -229,6 +239,51 @@ export default function HomePage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const keepLockedItems = (next: Suggestion) => {
+    if (!suggestion) return next;
+    const locked = suggestion.items.filter((item) => lockedItems[item.id]);
+    const merged = [...locked, ...next.items.filter((item) => !lockedItems[item.id] && !locked.some((entry) => entry.category === item.category))];
+    return { ...next, items: merged };
+  };
+
+  const replaceItem = async (item: Suggestion['items'][number]) => {
+    if (!babyId || !suggestion) return;
+    setReplacingId(item.id);
+    try {
+      const garments = await api.garments.list({ babyId, status: 'in_closet' });
+      const used = new Set(suggestion.items.map((current) => current.id));
+      const candidates = garments.filter((candidate) => candidate.category === item.category && !used.has(candidate.id));
+      if (candidates.length === 0) {
+        notify('没有其他同类可穿单品可以替换', 'info');
+        return;
+      }
+      const replacement = candidates[Math.floor(Math.random() * candidates.length)];
+      setSuggestion((current) => current ? { ...current, items: current.items.map((currentItem) => currentItem.id === item.id ? replacement : currentItem) } : current);
+      setLockedItems((current) => ({ ...current, [replacement.id]: true }));
+      notify(`已替换为「${replacement.name}」，并锁定这件单品`);
+    } catch (requestError) {
+      notify(errorMessage(requestError), 'error');
+    } finally {
+      setReplacingId('');
+    }
+  };
+
+  const sendFeedback = (value: '喜欢' | '不喜欢' | '太热' | '太冷') => {
+    if (babyId) {
+      const key = `closetellie-recommend-feedback-${babyId}`;
+      const history = JSON.parse(window.localStorage.getItem(key) || '[]') as Array<{ value: string; at: string }>;
+      window.localStorage.setItem(key, JSON.stringify([...history.slice(-19), { value, at: new Date().toISOString() }]));
+    }
+    setFeedback(value);
+    if (value === '喜欢' && suggestion) {
+      setLockedItems(Object.fromEntries(suggestion.items.map((item) => [item.id, true])));
+    }
+    if (value === '不喜欢') void refreshSuggestion();
+    if (value === '太热') setTemperature((current) => Math.min(38, current + 2));
+    if (value === '太冷') setTemperature((current) => Math.max(-10, current - 2));
+    notify(value === '太热' || value === '太冷' ? `收到反馈，正在按「${value}」调整推荐` : `收到「${value}」反馈`);
   };
 
   const changeTemperature = (delta: number) => {
@@ -451,6 +506,10 @@ export default function HomePage() {
                         className="h-full w-full transition duration-500 group-hover:scale-[1.03]"
                         emojiClassName={featured || lastOdd ? 'text-5xl' : 'text-4xl'}
                       />
+                      <div className="absolute right-2 top-2 z-10 flex gap-1">
+                        <button type="button" onClick={(event) => { event.stopPropagation(); void replaceItem(item); }} disabled={replacingId === item.id} className="rounded-full bg-white/90 px-2 py-1 text-[9px] font-medium text-ink-700 backdrop-blur hover:bg-white disabled:opacity-50">{replacingId === item.id ? '更换中' : '替换'}</button>
+                        <button type="button" onClick={(event) => { event.stopPropagation(); setLockedItems((current) => ({ ...current, [item.id]: !current[item.id] })); }} className={cn('rounded-full px-2 py-1 text-[9px] font-medium backdrop-blur', lockedItems[item.id] ? 'bg-clay-500 text-white' : 'bg-white/90 text-ink-700 hover:bg-white')}>{lockedItems[item.id] ? '已锁定' : '锁定'}</button>
+                      </div>
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-900/60 via-ink-900/10 to-transparent px-3 pb-2.5 pt-8">
                         <p className="line-clamp-1 text-[11px] font-medium text-white">{item.name}</p>
                         <p className="text-[9.5px] text-white/70">
@@ -493,7 +552,20 @@ export default function HomePage() {
                   ))}
                 </ul>
 
-                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="mr-1 text-[10px] text-ink-300">调整厚薄</span>
+                    <button type="button" onClick={() => changeTemperature(-2)} className="btn-ghost !px-2.5 !py-1.5 text-[10px]">加厚</button>
+                    <button type="button" onClick={() => changeTemperature(2)} className="btn-ghost !px-2.5 !py-1.5 text-[10px]">减薄</button>
+                    <span className="text-[10px] text-ink-400">按体感温度重新推荐</span>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] text-ink-300">这套穿着感觉？</span>
+                    {(['喜欢', '不喜欢', '太热', '太冷'] as const).map((value) => (
+                      <button key={value} type="button" onClick={() => sendFeedback(value)} className={cn('rounded-full border px-2.5 py-1.5 text-[10px] transition', feedback === value ? 'border-clay-300 bg-clay-100 text-clay-600' : 'border-ink-900/10 bg-white/60 text-ink-500 hover:border-clay-300')}>{value}</button>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap gap-2 pt-5">
                   <button
                     type="button"
                     className="btn-primary flex-1 sm:flex-none"

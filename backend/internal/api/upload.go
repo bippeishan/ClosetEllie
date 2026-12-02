@@ -3,6 +3,9 @@ package api
 import (
 	"crypto/rand"
 	"encoding/hex"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
 	"net/http"
 	"os"

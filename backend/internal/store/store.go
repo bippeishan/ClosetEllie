@@ -27,13 +27,14 @@ func (s *Store) Ping(ctx context.Context) error {
 
 const babyColumns = `
 	b.id::text, b.name, to_char(b.birthday, 'YYYY-MM-DD'), b.gender, b.avatar,
-	b.height_cm::float8, b.weight_kg::float8, b.notes,
+	b.height_cm::float8, b.weight_kg::float8, b.head_circumference_cm::float8,
+	b.shoe_size, b.clothing_size, b.temperature_preference, b.style_preference, b.material_sensitivity, b.notes,
 	(SELECT count(*) FROM garments g WHERE g.baby_id = b.id)::int,
 	b.created_at, b.updated_at`
 
 func scanBaby(row pgx.Row) (models.Baby, error) {
 	var b models.Baby
-	err := row.Scan(&b.ID, &b.Name, &b.Birthday, &b.Gender, &b.Avatar, &b.HeightCm, &b.WeightKg, &b.Notes, &b.GarmentCount, &b.CreatedAt, &b.UpdatedAt)
+	err := row.Scan(&b.ID, &b.Name, &b.Birthday, &b.Gender, &b.Avatar, &b.HeightCm, &b.WeightKg, &b.HeadCircumferenceCm, &b.ShoeSize, &b.ClothingSize, &b.TemperaturePreference, &b.StylePreference, &b.MaterialSensitivity, &b.Notes, &b.GarmentCount, &b.CreatedAt, &b.UpdatedAt)
 	return b, err
 }
 
@@ -149,10 +150,10 @@ func (s *Store) GetBaby(ctx context.Context, familyID, id string) (models.Baby, 
 func (s *Store) CreateBaby(ctx context.Context, familyID string, in models.BabyInput) (models.Baby, error) {
 	var id string
 	err := s.pool.QueryRow(ctx, `
-		INSERT INTO babies (family_id, name, birthday, gender, avatar, height_cm, weight_kg, notes)
-		VALUES ($1::uuid, $2, $3::date, $4, $5, $6, $7, $8)
+		INSERT INTO babies (family_id, name, birthday, gender, avatar, height_cm, weight_kg, head_circumference_cm, shoe_size, clothing_size, temperature_preference, style_preference, material_sensitivity, notes)
+		VALUES ($1::uuid, $2, $3::date, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
 		RETURNING id::text`,
-		familyID, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.Notes,
+		familyID, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.HeadCircumferenceCm, in.ShoeSize, in.ClothingSize, in.TemperaturePreference, in.StylePreference, in.MaterialSensitivity, in.Notes,
 	).Scan(&id)
 	if err != nil {
 		return models.Baby{}, err
@@ -164,9 +165,11 @@ func (s *Store) UpdateBaby(ctx context.Context, familyID, id string, in models.B
 	tag, err := s.pool.Exec(ctx, `
 		UPDATE babies SET
 			name = $3, birthday = $4::date, gender = $5, avatar = $6,
-			height_cm = $7, weight_kg = $8, notes = $9, updated_at = now()
+			height_cm = $7, weight_kg = $8, head_circumference_cm = $9,
+			shoe_size = $10, clothing_size = $11, temperature_preference = $12,
+			style_preference = $13, material_sensitivity = $14, notes = $15, updated_at = now()
 		WHERE id = $2 AND family_id = $1 AND archived_at IS NULL`,
-		familyID, id, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.Notes,
+		familyID, id, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.HeadCircumferenceCm, in.ShoeSize, in.ClothingSize, in.TemperaturePreference, in.StylePreference, in.MaterialSensitivity, in.Notes,
 	)
 	if err != nil {
 		return models.Baby{}, err
@@ -193,14 +196,14 @@ func (s *Store) DeleteBaby(ctx context.Context, familyID, id string) error {
 
 const garmentColumns = `
 	g.id::text, g.baby_id::text, g.name, g.category, g.color, g.brand, g.size, g.season,
-	g.material, g.warmth::int, g.status, g.image_url, g.notes, g.favorite,
+	g.material, g.pattern, g.fit, g.warmth::int, g.status, g.image_url, g.notes, g.favorite,
 	to_char((SELECT max(o.worn_on) FROM outfit_items oi JOIN outfits o ON o.id = oi.outfit_id WHERE oi.garment_id = g.id), 'YYYY-MM-DD'),
 	g.created_at, g.updated_at`
 
 func scanGarment(row pgx.Row) (models.Garment, error) {
 	var g models.Garment
 	err := row.Scan(&g.ID, &g.BabyID, &g.Name, &g.Category, &g.Color, &g.Brand, &g.Size, &g.Season,
-		&g.Material, &g.Warmth, &g.Status, &g.ImageURL, &g.Notes, &g.Favorite, &g.LastWorn, &g.CreatedAt, &g.UpdatedAt)
+		&g.Material, &g.Pattern, &g.Fit, &g.Warmth, &g.Status, &g.ImageURL, &g.Notes, &g.Favorite, &g.LastWorn, &g.CreatedAt, &g.UpdatedAt)
 	return g, err
 }
 
@@ -276,12 +279,12 @@ func (s *Store) CreateGarment(ctx context.Context, familyID, createdBy string, i
 	err := s.pool.QueryRow(ctx, `
 		INSERT INTO garments (
 			family_id, baby_id, name, category, color, brand, size, season,
-			material, warmth, status, image_url, notes, favorite, created_by
+			material, pattern, fit, warmth, status, image_url, notes, favorite, created_by
 		)
-		VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::uuid)
+		VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::uuid)
 		RETURNING id::text`,
 		familyID, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season,
-		in.Material, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite, createdBy,
+		in.Material, in.Pattern, in.Fit, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite, createdBy,
 	).Scan(&id)
 	if err != nil {
 		return models.Garment{}, err
@@ -311,7 +314,7 @@ func (s *Store) UpdateGarmentWithCapacity(ctx context.Context, familyID, userID,
 			return models.Garment{}, fmt.Errorf("衣橱容量已满（%d/%d 格），请先扩容或移除已退役衣物", used, freeWardrobeSlots+purchased)
 		}
 	}
-	if _, err := tx.Exec(ctx, `UPDATE garments SET baby_id = $3::uuid, name = $4, category = $5, color = $6, brand = $7, size = $8, season = $9, material = $10, warmth = $11, status = $12, image_url = $13, notes = $14, favorite = $15, updated_at = now() WHERE id = $2::uuid AND family_id = $1`, familyID, id, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season, in.Material, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE garments SET baby_id = $3::uuid, name = $4, category = $5, color = $6, brand = $7, size = $8, season = $9, material = $10, pattern = $11, fit = $12, warmth = $13, status = $14, image_url = $15, notes = $16, favorite = $17, updated_at = now() WHERE id = $2::uuid AND family_id = $1`, familyID, id, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season, in.Material, in.Pattern, in.Fit, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite); err != nil {
 		return models.Garment{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -323,11 +326,11 @@ func (s *Store) UpdateGarment(ctx context.Context, familyID, id string, in model
 	tag, err := s.pool.Exec(ctx, `
 		UPDATE garments SET
 			baby_id = $3::uuid, name = $4, category = $5, color = $6, brand = $7, size = $8,
-			season = $9, material = $10, warmth = $11, status = $12, image_url = $13,
-			notes = $14, favorite = $15, updated_at = now()
+			season = $9, material = $10, pattern = $11, fit = $12, warmth = $13, status = $14, image_url = $15,
+			notes = $16, favorite = $17, updated_at = now()
 		WHERE id = $2 AND family_id = $1`,
 		familyID, id, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season,
-		in.Material, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite,
+		in.Material, in.Pattern, in.Fit, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite,
 	)
 	if err != nil {
 		return models.Garment{}, err
@@ -461,7 +464,7 @@ func (s *Store) outfitItems(ctx context.Context, outfitIDs []string) (map[string
 		var outfitID string
 		var g models.Garment
 		if err := rows.Scan(&outfitID, &g.ID, &g.BabyID, &g.Name, &g.Category, &g.Color, &g.Brand, &g.Size, &g.Season,
-			&g.Material, &g.Warmth, &g.Status, &g.ImageURL, &g.Notes, &g.Favorite, &g.LastWorn, &g.CreatedAt, &g.UpdatedAt); err != nil {
+			&g.Material, &g.Pattern, &g.Fit, &g.Warmth, &g.Status, &g.ImageURL, &g.Notes, &g.Favorite, &g.LastWorn, &g.CreatedAt, &g.UpdatedAt); err != nil {
 			return nil, err
 		}
 		result[outfitID] = append(result[outfitID], g)

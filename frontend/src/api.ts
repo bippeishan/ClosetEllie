@@ -6,6 +6,7 @@ import type {
   FamilyMember,
   Garment,
   GarmentInput,
+  GarmentRecognition,
   GrowthMeasurement,
   GrowthMeasurementInput,
   GrowthResponse,
@@ -134,6 +135,8 @@ export const api = {
       request<Garment>('/api/garments', { method: 'POST', body: JSON.stringify(input) }),
     update: (id: string, input: GarmentInput) =>
       request<Garment>(`/api/garments/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+    recognize: (imageUrl: string) =>
+      request<GarmentRecognition>('/api/garments/recognize', { method: 'POST', body: JSON.stringify({ imageUrl }) }),
     remove: (id: string) => request<void>(`/api/garments/${id}`, { method: 'DELETE' }),
   },
   outfits: {

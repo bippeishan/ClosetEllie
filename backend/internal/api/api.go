@@ -80,6 +80,7 @@ func (s *Server) Router() http.Handler {
 		r.Route("/api/garments", func(r chi.Router) {
 			r.Get("/", s.listGarments)
 			r.Post("/", s.createGarment)
+			r.Post("/recognize", s.recognizeGarment)
 			r.Get("/{id}", s.getGarment)
 			r.Put("/{id}", s.updateGarment)
 			r.Delete("/{id}", s.deleteGarment)
@@ -228,6 +229,11 @@ func validateBaby(in *models.BabyInput) error {
 	in.Gender = trim(in.Gender)
 	in.Avatar = trim(in.Avatar)
 	in.Notes = trim(in.Notes)
+	in.ShoeSize = trim(in.ShoeSize)
+	in.ClothingSize = trim(in.ClothingSize)
+	in.TemperaturePreference = trim(in.TemperaturePreference)
+	in.StylePreference = trim(in.StylePreference)
+	in.MaterialSensitivity = trim(in.MaterialSensitivity)
 	if in.Name == "" {
 		return errors.New("宝宝的名字不能为空")
 	}
@@ -257,8 +263,8 @@ func validateBaby(in *models.BabyInput) error {
 	if in.HeightCm != nil && (*in.HeightCm <= 0 || *in.HeightCm > 200) {
 		return errors.New("身高需要填写 0 到 200 之间的数字")
 	}
-	if in.WeightKg != nil && (*in.WeightKg <= 0 || *in.WeightKg > 100) {
-		return errors.New("体重需要填写 0 到 100 之间的数字")
+	if in.HeadCircumferenceCm != nil && (*in.HeadCircumferenceCm <= 0 || *in.HeadCircumferenceCm > 100) {
+		return errors.New("头围需要填写 0 到 100 之间的数字")
 	}
 	return nil
 }
@@ -271,6 +277,8 @@ func validateGarment(in *models.GarmentInput) error {
 	in.Size = trim(in.Size)
 	in.Season = trim(in.Season)
 	in.Material = trim(in.Material)
+	in.Pattern = trim(in.Pattern)
+	in.Fit = trim(in.Fit)
 	in.Status = trim(in.Status)
 	in.ImageURL = trim(in.ImageURL)
 	in.Notes = trim(in.Notes)

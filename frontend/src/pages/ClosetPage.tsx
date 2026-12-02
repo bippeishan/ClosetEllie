@@ -22,6 +22,8 @@ function toInput(garment: Garment): GarmentInput {
     size: garment.size,
     season: garment.season,
     material: garment.material,
+    pattern: garment.pattern,
+    fit: garment.fit,
     warmth: garment.warmth,
     status: garment.status,
     imageUrl: garment.imageUrl,
@@ -106,8 +108,7 @@ export default function ClosetPage() {
       notify(errorMessage(requestError), 'error');
     }
   };
-
-
+  const filtersActive = Boolean(category || season || status || query || favoriteOnly);
 
   const resetFilters = () => {
     setSearch('');

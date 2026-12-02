@@ -8,7 +8,7 @@ import { EditIcon, PlusIcon, TrashIcon } from '../components/Icons';
 import PageHeader from '../components/PageHeader';
 import type { Baby, GrowthResponse, SizeReminder } from '../types';
 import { GENDER_LABEL } from '../types';
-import { ageText, cn, errorMessage } from '../utils';
+import { ageText, cn, errorMessage, todayISO } from '../utils';
 
 const CARD_BACKGROUNDS = [
   'from-cream-100 via-rose-100 to-clay-100',
@@ -82,13 +82,12 @@ export default function BabiesPage() {
       notify(errorMessage(requestError), 'error');
     }
   };
-
-
+  const openCreate = () => {
     setEditing(null);
     setFormOpen(true);
   };
 
- = (baby: Baby) => {
+  const openEdit = (baby: Baby) => {
     setEditing(baby);
     setFormOpen(true);
   };
@@ -229,6 +228,17 @@ export default function BabiesPage() {
                   ))}
                 </div>
 
+                {(baby.headCircumferenceCm != null || baby.shoeSize || baby.clothingSize || baby.temperaturePreference || baby.stylePreference || baby.materialSensitivity) && (
+                  <div className="relative mt-3 flex flex-wrap gap-1.5">
+                    {baby.headCircumferenceCm != null && <span className="rounded-full bg-white/65 px-2 py-1 text-[9.5px] text-ink-500">头围 {baby.headCircumferenceCm} cm</span>}
+                    {baby.shoeSize && <span className="rounded-full bg-white/65 px-2 py-1 text-[9.5px] text-ink-500">鞋码 {baby.shoeSize}</span>}
+                    {baby.clothingSize && <span className="rounded-full bg-white/65 px-2 py-1 text-[9.5px] text-ink-500">穿身 {baby.clothingSize}</span>}
+                    {baby.temperaturePreference && <span className="rounded-full bg-butter-100/80 px-2 py-1 text-[9.5px] text-amber-800">{baby.temperaturePreference}</span>}
+                    {baby.stylePreference && <span className="rounded-full bg-rose-100/70 px-2 py-1 text-[9.5px] text-clay-600">偏好 {baby.stylePreference}</span>}
+                    {baby.materialSensitivity && <span className="rounded-full bg-sage-100/80 px-2 py-1 text-[9.5px] text-sage-700">避开 {baby.materialSensitivity}</span>}
+                  </div>
+                )}
+
                 {growth[baby.id] && (
                   <div className="relative mt-4 rounded-2xl border border-sky-200/70 bg-sky-100/45 px-3.5 py-3">
                     <div className="flex items-start justify-between gap-3">
@@ -244,19 +254,32 @@ export default function BabiesPage() {
                         </span>
                       )}
                     </div>
-                    {growth[baby.id].measurements.length > 0 && (
-                      <div className="mt-3 flex items-end gap-1.5">
-                        {growth[baby.id].measurements.slice(0, 6).reverse().map((measurement) => {
-                          const maxHeight = Math.max(...growth[baby.id].measurements.map((item) => item.heightCm), 1);
-                          return (
-                            <div key={measurement.id} className="flex flex-1 flex-col items-center gap-1" title={`${measurement.measuredOn} · ${measurement.heightCm} cm`}>
-                              <div className="w-full rounded-t-md bg-sky-300/70" style={{ height: `${Math.max(10, (measurement.heightCm / maxHeight) * 42)}px` }} />
-                              <span className="text-[8px] text-ink-300">{measurement.heightCm}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                    {growth[baby.id].measurements.length > 0 && (() => {
+                      const points = growth[baby.id].measurements.slice(-6);
+                      const minHeight = Math.min(...points.map((item) => item.heightCm));
+                      const maxHeight = Math.max(...points.map((item) => item.heightCm), minHeight + 1);
+                      const chartPoints = points.map((item, index) => `${index * (100 / Math.max(points.length - 1, 1))},${42 - ((item.heightCm - minHeight) / (maxHeight - minHeight)) * 32}`).join(' ');
+                      return (
+                        <div className="mt-3 rounded-xl bg-white/55 px-2.5 py-2">
+                          <div className="mb-1.5 flex items-center justify-between text-[9px] text-sky-900/55">
+                            <span>身高成长趋势</span>
+                            <span>{points.length} 次记录 · {points[points.length - 1].heightCm} cm</span>
+                          </div>
+                          <svg viewBox="0 0 100 48" className="h-14 w-full overflow-visible" role="img" aria-label={`${baby.name} 身高成长趋势`} preserveAspectRatio="none">
+                            <path d="M0 42H100" stroke="rgba(84,137,170,.18)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                            <polyline points={chartPoints} fill="none" stroke="#73a9c7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                            {points.map((item, index) => {
+                              const x = index * (100 / Math.max(points.length - 1, 1));
+                              const y = 42 - ((item.heightCm - minHeight) / (maxHeight - minHeight)) * 32;
+                              return <circle key={item.id} cx={x} cy={y} r="2.2" fill="#fff" stroke="#73a9c7" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />;
+                            })}
+                          </svg>
+                          <div className="mt-0.5 flex justify-between text-[8px] text-ink-300">
+                            <span>{points[0].measuredOn}</span><span>{points[points.length - 1].measuredOn}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
                     <div className="mt-3 grid grid-cols-[1fr_1fr_1fr_auto] gap-1.5">
                       <input
                         type="date"

@@ -21,6 +21,12 @@ interface FormState {
   avatar: string;
   heightCm: string;
   weightKg: string;
+  headCircumferenceCm: string;
+  shoeSize: string;
+  clothingSize: string;
+  temperaturePreference: string;
+  stylePreference: string;
+  materialSensitivity: string;
   notes: string;
 }
 
@@ -32,6 +38,12 @@ function initialState(baby: Baby | null): FormState {
     avatar: baby?.avatar ?? '🐘',
     heightCm: baby?.heightCm != null ? String(baby.heightCm) : '',
     weightKg: baby?.weightKg != null ? String(baby.weightKg) : '',
+    headCircumferenceCm: baby?.headCircumferenceCm != null ? String(baby.headCircumferenceCm) : '',
+    shoeSize: baby?.shoeSize ?? '',
+    clothingSize: baby?.clothingSize ?? '',
+    temperaturePreference: baby?.temperaturePreference ?? '',
+    stylePreference: baby?.stylePreference ?? '',
+    materialSensitivity: baby?.materialSensitivity ?? '',
     notes: baby?.notes ?? '',
   };
 }
@@ -69,6 +81,12 @@ export default function BabyForm({ open, baby, onClose, onSaved }: BabyFormProps
       return;
     }
 
+    const headCircumference = form.headCircumferenceCm.trim() === '' ? null : Number(form.headCircumferenceCm);
+    if (headCircumference !== null && (!Number.isFinite(headCircumference) || headCircumference <= 0 || headCircumference > 100)) {
+      setError('头围请填写 0 到 100 之间的数字');
+      return;
+    }
+
     setSaving(true);
     setError('');
     try {
@@ -79,6 +97,12 @@ export default function BabyForm({ open, baby, onClose, onSaved }: BabyFormProps
         avatar: form.avatar,
         heightCm: height,
         weightKg: weight,
+        headCircumferenceCm: headCircumference,
+        shoeSize: form.shoeSize.trim(),
+        clothingSize: form.clothingSize.trim(),
+        temperaturePreference: form.temperaturePreference,
+        stylePreference: form.stylePreference.trim(),
+        materialSensitivity: form.materialSensitivity.trim(),
         notes: form.notes.trim(),
       };
       const saved = baby ? await api.babies.update(baby.id, input) : await api.babies.create(input);
@@ -223,10 +247,44 @@ export default function BabyForm({ open, baby, onClose, onSaved }: BabyFormProps
           </div>
         </div>
 
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="baby-head">头围（cm）</label>
+            <input id="baby-head" type="number" min="1" max="100" step="0.1" className="field" value={form.headCircumferenceCm} onChange={(event) => update('headCircumferenceCm', event.target.value)} placeholder="46.5" />
+          </div>
+          <div>
+            <label className="label" htmlFor="baby-shoe-size">鞋码</label>
+            <input id="baby-shoe-size" className="field" value={form.shoeSize} onChange={(event) => update('shoeSize', event.target.value)} placeholder="比如 23 / 14 cm" maxLength={20} />
+          </div>
+        </div>
+
         <div>
-          <label className="label" htmlFor="baby-notes">
-            小备注
-          </label>
+          <label className="label" htmlFor="baby-clothing-size">当前衣服穿身尺码</label>
+          <input id="baby-clothing-size" className="field" value={form.clothingSize} onChange={(event) => update('clothingSize', event.target.value)} placeholder="比如 90 码" maxLength={30} />
+        </div>
+
+        <div>
+          <span className="label">体感偏好</span>
+          <div className="grid grid-cols-3 gap-2">
+            {['怕冷', '怕热', '正常'].map((value) => (
+              <button key={value} type="button" onClick={() => update('temperaturePreference', value)} className={cn('h-10 rounded-xl border text-xs font-medium transition', form.temperaturePreference === value ? 'border-clay-400 bg-clay-100 text-ink-800' : 'border-ink-900/10 bg-white/60 text-ink-500 hover:border-clay-300')}>{value}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="baby-style">风格偏好</label>
+            <input id="baby-style" className="field" value={form.stylePreference} onChange={(event) => update('stylePreference', event.target.value)} placeholder="颜色、图案、裙装/裤装" maxLength={100} />
+          </div>
+          <div>
+            <label className="label" htmlFor="baby-material">材质敏感 / 过敏</label>
+            <input id="baby-material" className="field" value={form.materialSensitivity} onChange={(event) => update('materialSensitivity', event.target.value)} placeholder="比如羊毛、乳胶" maxLength={100} />
+          </div>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="baby-notes">小备注</label>
           <textarea
             id="baby-notes"
             className="field min-h-[76px] resize-none"
