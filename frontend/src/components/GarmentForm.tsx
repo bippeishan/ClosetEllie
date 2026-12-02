@@ -55,7 +55,7 @@ const COLOR_SUGGESTIONS = [
 function initialState(garment: Garment | null, defaultBabyId: string | null): FormState {
   if (garment) {
     return {
-      babyId: garment.babyId ?? '',
+      babyId: garment.babyId,
       name: garment.name,
       category: garment.category,
       color: garment.color,
@@ -116,7 +116,7 @@ export default function GarmentForm({
 
   const preview: Garment = {
     id: 'preview',
-    babyId: form.babyId || null,
+    babyId: form.babyId,
     name: form.name || '新衣服',
     category: form.category,
     color: form.color,
@@ -150,6 +150,10 @@ export default function GarmentForm({
   };
 
   const submit = async () => {
+    if (!form.babyId) {
+      setError('请先选择这件衣服属于哪个宝宝');
+      return;
+    }
     if (!form.name.trim()) {
       setError('先给这件衣服起个名字吧');
       return;
@@ -158,7 +162,7 @@ export default function GarmentForm({
     setError('');
     try {
       const input = {
-        babyId: form.babyId || null,
+        babyId: form.babyId,
         name: form.name.trim(),
         category: form.category,
         color: form.color.trim(),
@@ -207,7 +211,7 @@ export default function GarmentForm({
           <button type="button" className="btn-ghost" onClick={onClose} disabled={saving}>
             取消
           </button>
-          <button type="button" className="btn-primary" onClick={submit} disabled={saving || uploading}>
+          <button type="button" className="btn-primary" onClick={submit} disabled={saving || uploading || babies.length === 0}>
             <CheckIcon className="h-4 w-4" />
             {saving ? '保存中…' : garment ? '保存修改' : '放进衣橱'}
           </button>
@@ -409,13 +413,17 @@ export default function GarmentForm({
                 className="field"
                 value={form.babyId}
                 onChange={(event) => update('babyId', event.target.value)}
+                disabled={babies.length === 0}
               >
-                <option value="">全家共用</option>
-                {babies.map((baby) => (
-                  <option key={baby.id} value={baby.id}>
-                    {baby.name}
-                  </option>
-                ))}
+                {babies.length === 0 ? (
+                  <option value="">请先添加宝宝</option>
+                ) : (
+                  babies.map((baby) => (
+                    <option key={baby.id} value={baby.id}>
+                      {baby.name}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
             <div>

@@ -1,12 +1,25 @@
 import type {
+  AuthPayload,
   Baby,
   BabyInput,
+  Family,
+  FamilyMember,
   Garment,
   GarmentInput,
+  GrowthMeasurement,
+  GrowthMeasurementInput,
+  GrowthResponse,
+  Invite,
+  OperationLog,
   Outfit,
   OutfitInput,
+  PlatformSettings,
+  PlatformSettingsInput,
   Suggestion,
+  SizeReminder,
   Stats,
+  WeatherCurrent,
+  WeatherLocation,
 } from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? '';
@@ -14,6 +27,7 @@ const API_BASE = import.meta.env.VITE_API_BASE ?? '';
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
+    credentials: 'include',
     headers: {
       ...(options?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...options?.headers,
@@ -45,9 +59,51 @@ function query(params: Record<string, string | number | boolean | undefined | nu
 }
 
 export const api = {
+  auth: {
+    session: () => request<{ user: AuthPayload['user'] | null; family: AuthPayload['family'] | null }>('/api/auth/session'),
+    me: () => request<AuthPayload>('/api/auth/me'),
+    register: (input: { email: string; password: string; name: string; inviteCode?: string }) =>
+      request<AuthPayload>('/api/auth/register', { method: 'POST', body: JSON.stringify(input) }),
+    login: (input: { email: string; password: string }) =>
+      request<AuthPayload>('/api/auth/login', { method: 'POST', body: JSON.stringify(input) }),
+    logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+    forgotPassword: (email: string) =>
+      request<{ message: string }>('/api/auth/password/forgot', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      }),
+    resetPassword: (token: string, password: string) =>
+      request<{ message: string }>('/api/auth/password/reset', {
+        method: 'POST',
+        body: JSON.stringify({ token, password }),
+      }),
+  },
+  admin: {
+    getSettings: () => request<PlatformSettings>('/api/admin/settings'),
+    updateSettings: (input: PlatformSettingsInput) =>
+      request<PlatformSettings>('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify(input),
+      }),
+  },
+  family: {
+    get: () => request<{ family: Family; members: FamilyMember[]; invites: Invite[] }>('/api/family'),
+    logs: (limit = 30, offset = 0) =>
+      request<OperationLog[]>(`/api/family/logs${query({ limit, offset })}`),
+    createInvite: (role: 'editor' | 'viewer') =>
+      request<Invite>('/api/family/invites', { method: 'POST', body: JSON.stringify({ role }) }),
+    updateMemberRole: (userId: string, role: 'editor' | 'viewer') =>
+      request<void>(`/api/family/members/${userId}`, { method: 'PATCH', body: JSON.stringify({ role }) }),
+    removeMember: (userId: string) =>
+      request<void>(`/api/family/members/${userId}`, { method: 'DELETE' }),
+  },
   babies: {
     list: () => request<Baby[]>('/api/babies'),
     create: (input: BabyInput) => request<Baby>('/api/babies', { method: 'POST', body: JSON.stringify(input) }),
+    sizeReminders: (id: string) => request<SizeReminder[]>(`/api/babies/${id}/size-reminders`),
+    growth: (id: string) => request<GrowthResponse>(`/api/babies/${id}/growth`),
+    saveGrowth: (id: string, input: GrowthMeasurementInput) =>
+      request<GrowthMeasurement>(`/api/babies/${id}/growth`, { method: 'POST', body: JSON.stringify(input) }),
     update: (id: string, input: BabyInput) =>
       request<Baby>(`/api/babies/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
     remove: (id: string) => request<void>(`/api/babies/${id}`, { method: 'DELETE' }),
@@ -90,6 +146,12 @@ export const api = {
     create: (input: OutfitInput) =>
       request<Outfit>('/api/outfits', { method: 'POST', body: JSON.stringify(input) }),
     remove: (id: string) => request<void>(`/api/outfits/${id}`, { method: 'DELETE' }),
+  },
+  weather: {
+    current: (latitude: number, longitude: number, location?: string) =>
+      request<WeatherCurrent>(`/api/weather/current${query({ latitude, longitude, location })}`),
+    search: (name: string) =>
+      request<WeatherLocation[]>(`/api/weather/search${query({ q: name })}`),
   },
   suggest: (params: {
     babyId?: string;

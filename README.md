@@ -8,9 +8,18 @@
 
 ## 功能
 
+**家庭与账号**
+- 邮箱 + 密码注册 / 登录，HttpOnly Session Cookie
+- 邮箱找回密码：一次性 30 分钟链接，重置后旧会话失效
+- 一个家庭共享一个衣橱：邀请码加入、成员角色（拥有者 / 编辑者 / 只读）
+- 所有家庭成员都能查看大宝和二宝的衣物；当前宝宝只是查看上下文
+- 操作日志：谁录入、谁修改、谁删除，家庭协作可追溯
+- 平台管理员可以配置找回密码邮件的 SMTP 发送邮箱
+- 每件衣物必须归属一个宝宝，不再有共用衣物
+
 **宝宝档案**
 - 多个宝宝独立建档：名字、生日、性别、头像、身高、体重、备注
-- 自动计算月龄 / 岁数，衣服可以属于某位宝宝，也可以设为「全家共用」
+- 自动计算月龄 / 岁数，每件衣物必须归属一个宝宝
 
 **衣橱管理**
 - 录入 / 编辑 / 删除衣服：分类、颜色、品牌、尺码、季节、材质、保暖等级、状态、备注
@@ -20,7 +29,7 @@
 - 记录每件衣服最近一次上身时间
 
 **每日穿搭推荐**
-- 根据日期、天气、温度、场合（居家 / 外出 / 睡觉 / 运动 / 聚会）打分选衣
+- 根据日期、天气、温度和场合生成推荐；支持浏览器定位后自动获取当前天气，定位失败时可以手动覆盖
 - 评分考虑：季节匹配、保暖度与体感温度的差值、是否最爱、最近是否穿过
 - 自动补齐上装 / 下装 / 外套 / 鞋袜 / 配饰，暖天有机会选一件式连衣裙或连体衣
 - 「换一套」会避开当前单品重新搭配；「就穿这套」写入穿搭日记
@@ -34,7 +43,7 @@
 - 衣橱总数、待洗、近 30 天穿搭、最爱单品统计
 - 分类占比、待洗提醒、最近穿过的搭配
 
-首次启动会通过数据库迁移插入一位演示宝宝和 18 件衣服，方便直接体验；不想要的话在界面里删掉即可。
+首次启动会通过数据库迁移插入一位演示宝宝和 18 件衣服，方便直接体验；第一个注册的用户会自动成为这个默认家庭的拥有者，之后可以通过邀请码把家人加进来。
 
 ---
 
@@ -90,6 +99,8 @@ make dev
 
 打开 **http://localhost:5193** 即可。
 
+首次打开会看到登录 / 注册页：没有邀请码时，第一个注册用户会自动认领默认家庭并成为拥有者。设置 `PLATFORM_ADMIN_EMAIL` 后，使用该邮箱注册或重启 API，即可进入「平台设置」配置 SMTP。之后在「家庭」页生成邀请码，家人注册时填写邀请码即可加入同一个衣橱。
+
 `Ctrl+C` 会同时停止前后端，数据库默认保留；要停止数据库执行 `make db-down`。
 
 ### 完整 Docker 栈
@@ -133,7 +144,7 @@ ClosetEllie/
 ├── backend/
 │   ├── main.go                     # 启动、迁移、优雅退出
 │   ├── internal/
-│   │   ├── api/                    # 路由、handlers、上传、校验、CORS
+│   │   ├── api/                    # 路由、handlers、auth、family、上传、校验、CORS
 │   │   ├── config/                 # 环境变量与 .env 读取
 │   │   ├── db/                     # pgx 连接 + 内嵌 SQL 迁移
 │   │   ├── models/                 # API / 存储模型
@@ -142,7 +153,7 @@ ClosetEllie/
 │   └── Dockerfile                  # 静态二进制 → Alpine，进程名 closetEllie-api
 ├── frontend/
 │   ├── src/
-│   │   ├── pages/                  # 今日穿搭 / 衣橱 / 穿搭记录 / 宝宝档案
+│   │   ├── pages/                  # 今日穿搭 / 衣橱 / 穿搭记录 / 宝宝档案 / 家庭 / 登录
 │   │   ├── components/             # 布局、卡片、表单、Modal、图标
 │   │   ├── AppContext.tsx          # 当前宝宝、全局提示
 │   │   ├── api.ts                  # fetch 封装
@@ -165,6 +176,18 @@ Base URL：`http://localhost:8130`（Vite / Nginx 都会代理 `/api` 与 `/uplo
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
+| POST | `/api/auth/register` | 注册；不带邀请码时创建 / 认领家庭 |
+| POST | `/api/auth/login` | 登录 |
+| POST | `/api/auth/password/forgot` | 发送找回密码邮件（邮箱不存在时也返回通用成功提示） |
+| POST | `/api/auth/password/reset` | 使用一次性 token 设置新密码 |
+| POST | `/api/auth/logout` | 退出登录 |
+| GET | `/api/auth/session` | 当前会话（未登录返回 `{ user: null, family: null }`） |
+| GET | `/api/auth/me` | 当前用户与家庭（需登录） |
+| GET / PUT | `/api/admin/settings` | 平台管理员读取 / 保存 SMTP 邮件设置 |
+| GET | `/api/family` | 家庭信息与成员列表 |
+| GET | `/api/family/logs?limit=&offset=` | 家庭操作日志 |
+| POST | `/api/family/invites` | 生成邀请码（拥有者） |
+| PATCH / DELETE | `/api/family/members/{userId}` | 修改角色 / 移除成员（拥有者） |
 | GET | `/api/healthz` | 存活检查 |
 | GET | `/api/readyz` | 数据库就绪检查 |
 | GET | `/api/meta` | 分类 / 季节 / 状态 / 场合 / 天气字典 |
@@ -174,6 +197,8 @@ Base URL：`http://localhost:8130`（Vite / Nginx 都会代理 `/api` 与 `/uplo
 | GET | `/api/garments?baby_id=&category=&season=&status=&q=&favorite=1` | 衣服列表 |
 | POST | `/api/garments` | 新增衣服 |
 | GET / PUT / DELETE | `/api/garments/{id}` | 单件衣服 |
+| GET | `/api/weather/current?latitude=&longitude=&location=` | 获取当前位置天气（Open-Meteo，服务端 10 分钟缓存） |
+| GET | `/api/weather/search?q=` | 搜索城市并手动选择天气地点 |
 | GET | `/api/suggest?baby_id=&date=&occasion=&weather=&temperature=&exclude=&refresh=` | 生成一套推荐（不落库） |
 | GET | `/api/outfits?baby_id=&from=&to=&limit=` | 穿搭记录（含单品） |
 | POST | `/api/outfits` | 保存一套穿搭 |
@@ -181,7 +206,8 @@ Base URL：`http://localhost:8130`（Vite / Nginx 都会代理 `/api` 与 `/uplo
 | GET | `/api/stats?baby_id=` | 衣橱与穿搭统计 |
 | POST | `/api/uploads` | multipart 图片上传，字段名 `file` |
 
-请求 / 响应均为 JSON，字段名使用 camelCase；`babyId` 传 `null` 表示全家共用。
+请求 / 响应均为 JSON，字段名使用 camelCase。除健康检查、`/api/meta`、注册 / 登录 / 会话、找回密码接口外，所有接口都需要登录。平台设置 API 还要求用户的 `isPlatformAdmin` 权限；通过 `PLATFORM_ADMIN_EMAIL` 引导首个管理员。
+`POST /api/garments`、`POST /api/outfits`、`GET /api/suggest` 都要求 `babyId` / `baby_id`，且衣物必须和穿搭属于同一个宝宝。
 `POST /api/outfits` 需要 `itemIds: string[]`。
 
 ### 推荐是怎么打的
@@ -207,12 +233,20 @@ Base URL：`http://localhost:8130`（Vite / Nginx 都会代理 `/api` 与 `/uplo
 
 | 表 | 说明 |
 | --- | --- |
-| `babies` | 宝宝档案 |
-| `garments` | 衣服，`baby_id` 可空表示共用 |
-| `outfits` | 一套穿搭（日期、场合、天气、温度、来源） |
+| `users` | 账号（邮箱、密码哈希、昵称、头像） |
+| `families` | 家庭（数据隔离边界） |
+| `family_members` | 家庭成员与角色（owner / editor / viewer） |
+| `family_invites` | 邀请码（角色、有效期、使用次数） |
+| `sessions` | 登录会话（只存 token 哈希） |
+| `password_reset_tokens` | 一次性密码找回 token |
+| `platform_settings` | 平台 SMTP 邮件设置 |
+| `operation_logs` | 家庭操作日志 |
+| `babies` | 宝宝档案，归属家庭；删除为归档 |
+| `garments` | 衣服，`baby_id` 必填，必须归属一个宝宝 |
+| `outfits` | 一套穿搭（宝宝、日期、场合、天气、温度、来源、记录人） |
 | `outfit_items` | 穿搭 ↔ 衣服多对多，带展示顺序 |
 
-新增迁移时直接添加 `0003_xxx.sql` 即可，不要修改已经执行过的文件。
+新增迁移时直接添加 `0005_xxx.sql` 即可，不要修改已经执行过的文件。
 
 ---
 
@@ -230,6 +264,10 @@ Base URL：`http://localhost:8130`（Vite / Nginx 都会代理 `/api` 与 `/uplo
 | `ALLOWED_ORIGINS` | `http://localhost:5193,http://127.0.0.1:5193` | CORS 白名单，逗号分隔 |
 | `VITE_PROXY_TARGET` | `http://127.0.0.1:8130` | Vite 代理目标 |
 | `API_PORT` / `WEB_PORT` | `8130` / `8131` | Docker 完整栈的宿主机端口 |
+| `COOKIE_SECURE` | `0` | 生产 HTTPS 设为 `1` |
+| `SESSION_TTL_HOURS` | `720` | 登录会话有效期（小时） |
+| `PLATFORM_ADMIN_EMAIL` | 空 | 启动时提升该邮箱为平台管理员 |
+| `PUBLIC_APP_URL` | `http://localhost:5193` | 找回密码邮件中的前端链接地址 |
 
 ---
 

@@ -5,21 +5,31 @@ import {
   ElephantLogo,
   HangerIcon,
   SparkleIcon,
+  UsersIcon,
 } from './Icons';
 import { cn } from '../utils';
 import { useApp } from '../AppContext';
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{
+  to: string;
+  label: string;
+  hint: string;
+  icon: typeof SparkleIcon;
+  adminOnly?: boolean;
+}> = [
   { to: '/', label: '今日穿搭', hint: 'Daily look', icon: SparkleIcon },
   { to: '/closet', label: '我的衣橱', hint: 'Wardrobe', icon: HangerIcon },
   { to: '/outfits', label: '穿搭记录', hint: 'Diary', icon: CalendarIcon },
   { to: '/babies', label: '宝宝档案', hint: 'Little ones', icon: BabyFaceIcon },
+  { to: '/family', label: '家庭', hint: 'Family', icon: UsersIcon },
+  { to: '/admin/settings', label: '平台设置', hint: 'Admin', icon: UsersIcon, adminOnly: true },
 ];
 
-function NavItems({ mobile = false }: { mobile?: boolean }) {
+function NavItems({ mobile = false, showAdmin = false }: { mobile?: boolean; showAdmin?: boolean }) {
+  const items = NAV_ITEMS.filter((item) => !item.adminOnly || showAdmin);
   return (
     <>
-      {NAV_ITEMS.map((item) => {
+      {items.map((item) => {
         const Icon = item.icon;
         return (
           <NavLink
@@ -73,7 +83,7 @@ function NavItems({ mobile = false }: { mobile?: boolean }) {
 }
 
 export default function Layout() {
-  const { selectedBaby } = useApp();
+  const { user, family, selectedBaby, logout } = useApp();
 
   return (
     <div className="min-h-screen">
@@ -89,10 +99,28 @@ export default function Layout() {
         </div>
 
         <nav className="mt-10 flex flex-col gap-1.5">
-          <NavItems />
+          <NavItems showAdmin={Boolean(user?.isPlatformAdmin)} />
         </nav>
 
         <div className="mt-auto">
+          {user && (
+            <div className="mb-3 flex items-center gap-2.5 rounded-2xl border border-ink-900/[0.06] bg-white/60 p-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-cream-100 text-lg">
+                {user.avatar}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11.5px] font-semibold text-ink-900">{user.name}</p>
+                <p className="truncate text-[9.5px] text-ink-300">{family?.name ?? '我的家庭'}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="text-[9.5px] text-ink-400 transition hover:text-clay-500"
+              >
+                退出
+              </button>
+            </div>
+          )}
           <div className="relative overflow-hidden rounded-[24px] border border-clay-200/70 bg-gradient-to-br from-cream-100 via-clay-100 to-rose-100 p-5">
             <div className="absolute -right-3 -top-4 h-20 w-20 rounded-full bg-white/40 blur-xl" />
             <ElephantLogo className="animate-floaty mb-3 h-12 w-12" />
@@ -133,8 +161,11 @@ export default function Layout() {
         </main>
       </div>
 
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-[22px] border border-ink-900/[0.07] bg-white/90 px-1.5 py-1.5 shadow-[0_18px_40px_-20px_rgba(47,42,38,0.45)] backdrop-blur-md lg:hidden">
-        <NavItems mobile />
+      <nav className={cn(
+        'fixed inset-x-3 bottom-3 z-40 grid gap-1 rounded-[22px] border border-ink-900/[0.07] bg-white/90 px-1.5 py-1.5 shadow-[0_18px_40px_-20px_rgba(47,42,38,0.45)] backdrop-blur-md lg:hidden',
+        user?.isPlatformAdmin ? 'grid-cols-6' : 'grid-cols-5',
+      )}>
+        <NavItems mobile showAdmin={Boolean(user?.isPlatformAdmin)} />
       </nav>
     </div>
   );

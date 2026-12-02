@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { api } from './api';
-import type { Baby } from './types';
+import type { Baby, Family, User } from './types';
 import { errorMessage } from './utils';
 import { CheckIcon, CloseIcon } from './components/Icons';
 
@@ -22,24 +22,31 @@ interface Toast {
 }
 
 interface AppContextValue {
+  user: User | null;
+  family: Family | null;
+  authLoading: boolean;
   babies: Baby[];
   loadingBabies: boolean;
   selectedBabyId: string;
   selectedBaby: Baby | undefined;
   setSelectedBabyId: (id: string) => void;
   refreshBabies: () => Promise<void>;
+  refreshFamily: () => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  register: (input: { email: string; password: string; name: string; inviteCode?: string }) => Promise<void>;
+  logout: () => Promise<void>;
   notify: (message: string, tone?: ToastTone) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
-const STORAGE_KEY = 'closetellie.selectedBaby';
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [family, setFamily] = useState<Family | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [babies, setBabies] = useState<Baby[]>([]);
   const [loadingBabies, setLoadingBabies] = useState(true);
-  const [selectedBabyId, setSelectedBabyId] = useState<string>(
-    () => localStorage.getItem(STORAGE_KEY) ?? '',
-  );
+  const [selectedBabyId, setSelectedBabyId] = useState('');
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
 
@@ -57,19 +64,77 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const refreshBabies = useCallback(async () => {
+    if (!user) {
+      setBabies([]);
+      return;
+    }
     try {
-      const list = await api.babies.list();
-      setBabies(list);
+      setBabies(await api.babies.list());
     } catch (error) {
       notify(errorMessage(error), 'error');
     }
-  }, [notify]);
+  }, [user, notify]);
+
+  const refreshFamily = useCallback(async () => {
+    if (!user) return;
+    try {
+      const data = await api.family.get();
+      setFamily(data.family);
+    } catch (error) {
+      notify(errorMessage(error), 'error');
+    }
+  }, [user, notify]);
 
   useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const payload = await api.auth.session();
+        if (!cancelled && payload.user && payload.family) {
+          setUser(payload.user);
+          setFamily(payload.family);
+        }
+      } catch {
+        // 401 is the normal logged-out state.
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setBabies([]);
+      setLoadingBabies(false);
+      return;
+    }
+    setLoadingBabies(true);
     void refreshBabies().finally(() => setLoadingBabies(false));
-  }, [refreshBabies]);
+  }, [user, authLoading, refreshBabies]);
 
   useEffect(() => {
+    if (!family) {
+      setSelectedBabyId('');
+      return;
+    }
+    setSelectedBabyId(localStorage.getItem(`closetellie.baby.${family.id}`) ?? '');
+  }, [family?.id]);
+
+  useEffect(() => {
+    if (!family) return;
+    if (selectedBabyId) {
+      localStorage.setItem(`closetellie.baby.${family.id}`, selectedBabyId);
+    } else {
+      localStorage.removeItem(`closetellie.baby.${family.id}`);
+    }
+  }, [selectedBabyId, family?.id]);
+
+  useEffect(() => {
+    if (!user) return;
     if (babies.length === 0) {
       if (selectedBabyId) setSelectedBabyId('');
       return;
@@ -77,15 +142,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!babies.some((baby) => baby.id === selectedBabyId)) {
       setSelectedBabyId(babies[0].id);
     }
-  }, [babies, selectedBabyId]);
+  }, [babies, selectedBabyId, user]);
 
-  useEffect(() => {
-    if (selectedBabyId) {
-      localStorage.setItem(STORAGE_KEY, selectedBabyId);
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
+  const login = useCallback(async (email: string, password: string) => {
+    const payload = await api.auth.login({ email, password });
+    setUser(payload.user);
+    setFamily(payload.family);
+  }, []);
+
+  const register = useCallback(
+    async (input: { email: string; password: string; name: string; inviteCode?: string }) => {
+      const payload = await api.auth.register(input);
+      setUser(payload.user);
+      setFamily(payload.family);
+    },
+    [],
+  );
+
+  const logout = useCallback(async () => {
+    try {
+      await api.auth.logout();
+    } finally {
+      setUser(null);
+      setFamily(null);
+      setBabies([]);
+      setSelectedBabyId('');
     }
-  }, [selectedBabyId]);
+  }, []);
 
   const selectedBaby = useMemo(
     () => babies.find((baby) => baby.id === selectedBabyId),
@@ -94,15 +177,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppContextValue>(
     () => ({
+      user,
+      family,
+      authLoading,
       babies,
       loadingBabies,
       selectedBabyId,
       selectedBaby,
       setSelectedBabyId,
       refreshBabies,
+      refreshFamily,
+      login,
+      register,
+      logout,
       notify,
     }),
-    [babies, loadingBabies, selectedBabyId, selectedBaby, refreshBabies, notify],
+    [
+      user,
+      family,
+      authLoading,
+      babies,
+      loadingBabies,
+      selectedBabyId,
+      selectedBaby,
+      refreshBabies,
+      refreshFamily,
+      login,
+      register,
+      logout,
+      notify,
+    ],
   );
 
   return (

@@ -11,9 +11,10 @@ import {
   MinusIcon,
   PlusIcon,
   RefreshIcon,
+  SearchIcon,
 } from '../components/Icons';
 import PageHeader from '../components/PageHeader';
-import type { Occasion, Outfit, Stats, Suggestion, Weather } from '../types';
+import type { Occasion, Outfit, Stats, Suggestion, Weather, WeatherCurrent, WeatherLocation } from '../types';
 import { CATEGORY_META, OCCASION_META, OCCASIONS, WEATHER_META, WEATHERS } from '../types';
 import { cn, errorMessage, formatDateCN, formatDateShort, greeting, todayISO } from '../utils';
 
@@ -44,6 +45,11 @@ export default function HomePage() {
   const [occasion, setOccasion] = useState<Occasion>('外出');
   const [weather, setWeather] = useState<Weather>('晴');
   const [temperature, setTemperature] = useState(22);
+  const [weatherDetails, setWeatherDetails] = useState<WeatherCurrent | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [cityQuery, setCityQuery] = useState('');
+  const [cityResults, setCityResults] = useState<WeatherLocation[]>([]);
+  const [citySearching, setCitySearching] = useState(false);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [recentOutfits, setRecentOutfits] = useState<Outfit[]>([]);
@@ -55,8 +61,78 @@ export default function HomePage() {
 
   const babyId = selectedBabyId || undefined;
 
+  const fetchLocalWeather = useCallback((silent = false) => {
+    if (!navigator.geolocation) {
+      if (!silent) notify('当前浏览器不支持定位，请手动选择天气和温度', 'info');
+      return;
+    }
+    setWeatherLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        void (async () => {
+          try {
+            const result = await api.weather.current(position.coords.latitude, position.coords.longitude);
+            setWeatherDetails(result);
+            setWeather(result.weather);
+            setTemperature(result.temperature);
+            if (!silent) notify(`${result.location || '当前位置'}天气已更新`);
+          } catch (requestError) {
+            if (!silent) notify(errorMessage(requestError), 'error');
+          } finally {
+            setWeatherLoading(false);
+          }
+        })();
+      },
+      () => {
+        setWeatherLoading(false);
+        if (!silent) notify('无法获取当前位置，请手动选择天气和温度', 'info');
+      },
+      { enableHighAccuracy: false, maximumAge: 10 * 60 * 1000, timeout: 8000 },
+    );
+  }, [notify]);
+
+  const searchCities = async () => {
+    if (cityQuery.trim().length < 2) return;
+    setCitySearching(true);
+    try {
+      setCityResults(await api.weather.search(cityQuery.trim()));
+    } catch (requestError) {
+      notify(errorMessage(requestError), 'error');
+    } finally {
+      setCitySearching(false);
+    }
+  };
+
+  const selectCity = async (city: WeatherLocation) => {
+    setWeatherLoading(true);
+    setCityResults([]);
+    try {
+      const location = [city.admin1, city.name].filter(Boolean).join(' · ');
+      const result = await api.weather.current(city.latitude, city.longitude, location);
+      setWeatherDetails(result);
+      setWeather(result.weather);
+      setTemperature(result.temperature);
+      setCityQuery('');
+      notify(`${location}天气已更新`);
+    } catch (requestError) {
+      notify(errorMessage(requestError), 'error');
+    } finally {
+      setWeatherLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLocalWeather(true);
+  }, [fetchLocalWeather]);
+
   useEffect(() => {
     if (loadingBabies) return;
+    if (!babyId) {
+      setSuggestion(null);
+      setLoading(false);
+      setError('');
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError('');
@@ -85,6 +161,11 @@ export default function HomePage() {
 
   useEffect(() => {
     if (loadingBabies) return;
+    if (!babyId) {
+      setStats(null);
+      setRecentOutfits([]);
+      return;
+    }
     let cancelled = false;
     void (async () => {
       try {
@@ -106,6 +187,7 @@ export default function HomePage() {
   }, [babyId, loadingBabies, notify, version]);
 
   const refreshSuggestion = useCallback(async () => {
+    if (!babyId) return;
     setRefreshing(true);
     try {
       const result = await api.suggest({
@@ -126,11 +208,11 @@ export default function HomePage() {
   }, [babyId, occasion, weather, temperature, suggestion, notify]);
 
   const saveOutfit = async () => {
-    if (!suggestion || suggestion.items.length === 0) return;
+    if (!selectedBabyId || !suggestion || suggestion.items.length === 0) return;
     setSaving(true);
     try {
       await api.outfits.create({
-        babyId: selectedBabyId || null,
+        babyId: selectedBabyId,
         wornOn: todayISO(),
         title: suggestion.title,
         occasion,
@@ -201,6 +283,47 @@ export default function HomePage() {
         </div>
 
         <div className="hidden h-6 w-px bg-ink-900/10 sm:block" />
+
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => fetchLocalWeather()}
+            disabled={weatherLoading}
+            className="btn-ghost !px-3 !py-2 text-[11px]"
+          >
+            <RefreshIcon className={cn('h-3.5 w-3.5', weatherLoading && 'animate-spin')} />
+            {weatherLoading ? '获取中…' : '定位天气'}
+          </button>
+          {weatherDetails && (
+            <span className="hidden max-w-[170px] truncate text-[10px] text-ink-300 lg:inline" title={`${weatherDetails.location || '当前位置'} · 体感 ${weatherDetails.feelsLike}° · 湿度 ${weatherDetails.humidity}% · 风速 ${weatherDetails.windSpeed} km/h`}>
+              {weatherDetails.location || '当前位置'} · 体感 {weatherDetails.feelsLike}° · {weatherDetails.source}
+            </span>
+          )}
+        </div>
+
+        <div className="relative flex items-center gap-1.5">
+          <input
+            aria-label="搜索城市天气"
+            className="field !w-28 !rounded-full !px-3 !py-2 text-[11px] sm:!w-36"
+            value={cityQuery}
+            onChange={(event) => setCityQuery(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void searchCities(); } }}
+            placeholder="搜索城市"
+          />
+          <button type="button" onClick={() => void searchCities()} disabled={citySearching || cityQuery.trim().length < 2} className="btn-icon !h-9 !w-9" aria-label="查找城市" title="查找城市">
+            <SearchIcon className={cn('h-4 w-4', citySearching && 'animate-pulse')} />
+          </button>
+          {cityResults.length > 0 && (
+            <div className="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-ink-900/10 bg-white shadow-xl">
+              {cityResults.map((city) => (
+                <button key={`${city.id}-${city.latitude}`} type="button" onClick={() => void selectCity(city)} className="block w-full border-b border-ink-900/[0.05] px-4 py-3 text-left last:border-0 hover:bg-cream-100">
+                  <span className="block text-xs font-medium text-ink-900">{city.name}</span>
+                  <span className="mt-0.5 block text-[10px] text-ink-400">{[city.admin1, city.country].filter(Boolean).join(' · ')}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="flex items-center gap-1">
           {WEATHERS.map((item) => (
@@ -390,13 +513,17 @@ export default function HomePage() {
           ) : (
             <div className="p-5">
               <EmptyState
-                emoji="🧺"
-                title="衣橱还空空的"
-                description="先录入几件衣服，小象就能按照天气、场合和穿着频率，帮宝宝搭出今天的一套。"
+                emoji={babies.length === 0 ? '👶' : '🧺'}
+                title={babies.length === 0 ? '先添加一位宝宝' : '衣橱还空空的'}
+                description={
+                  babies.length === 0
+                    ? '添加宝宝后，就可以把衣服收进 TA 的衣橱，开始每日推荐。'
+                    : '先录入几件衣服，小象就能按照天气、场合和穿着频率，帮宝宝搭出今天的一套。'
+                }
                 action={
-                  <Link to="/closet" className="btn-primary">
+                  <Link to={babies.length === 0 ? '/babies' : '/closet'} className="btn-primary">
                     <PlusIcon className="h-4 w-4" />
-                    去录入衣服
+                    {babies.length === 0 ? '添加宝宝' : '去录入衣服'}
                   </Link>
                 }
               />

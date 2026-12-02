@@ -21,6 +21,20 @@ export function formatDateCN(iso: string): string {
   return `${d.getMonth() + 1}月${d.getDate()}日 · ${WEEKDAYS[d.getDay()]}`;
 }
 
+export function relativeTime(iso: string): string {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return '';
+  const diff = Date.now() - then;
+  if (diff < 60_000) return '刚刚';
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} 天前`;
+  return formatDateShort(iso.slice(0, 10));
+}
+
 export function formatDateShort(iso: string): string {
   const d = parseISODate(iso);
   return `${d.getMonth() + 1}月${d.getDate()}日`;

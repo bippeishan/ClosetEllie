@@ -39,6 +39,11 @@ export default function OutfitsPage() {
     let cancelled = false;
     setLoading(true);
     setError('');
+    if (!babyId) {
+      setOutfits([]);
+      setLoading(false);
+      return;
+    }
     void (async () => {
       try {
         const result = await api.outfits.list({
@@ -137,12 +142,16 @@ export default function OutfitsPage() {
         </div>
       ) : outfits.length === 0 ? (
         <EmptyState
-          emoji="📔"
-          title="穿搭日记还是空白的"
-          description="在今日推荐里点一下「就穿这套」，或者把已经穿过的搭配记下来。"
+          emoji={!selectedBabyId ? '👶' : '📔'}
+          title={!selectedBabyId ? '先添加一位宝宝' : '穿搭日记还是空白的'}
+          description={
+            !selectedBabyId
+              ? '每套穿搭都属于一个宝宝。先建立宝宝档案，再开始记录。'
+              : '在今日推荐里点一下「就穿这套」，或者把已经穿过的搭配记下来。'
+          }
           action={
-            <Link to="/" className="btn-primary">
-              去挑一套
+            <Link to={!selectedBabyId ? '/babies' : '/'} className="btn-primary">
+              {!selectedBabyId ? '添加宝宝' : '去挑一套'}
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
           }
@@ -184,9 +193,6 @@ export default function OutfitsPage() {
                           >
                             {outfit.source === 'recommended' ? '小象推荐' : '手动记录'}
                           </span>
-                          {outfit.babyId === null && (
-                            <span className="tag">全家共用</span>
-                          )}
                         </div>
                         <h3 className="mt-2.5 font-display text-[20px] leading-snug tracking-tight text-ink-900">
                           {outfit.title || '未命名的一套'}

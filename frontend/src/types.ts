@@ -1,3 +1,78 @@
+export type FamilyRole = 'owner' | 'editor' | 'viewer';
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  avatar: string;
+  isPlatformAdmin: boolean;
+  createdAt: string;
+}
+
+export interface Family {
+  id: string;
+  name: string;
+  role: FamilyRole;
+  createdAt: string;
+}
+
+export interface FamilyMember {
+  userId: string;
+  email: string;
+  name: string;
+  avatar: string;
+  role: FamilyRole;
+  joinedAt: string;
+}
+
+export interface Invite {
+  id: string;
+  familyId: string;
+  code: string;
+  role: Exclude<FamilyRole, 'owner'>;
+  expiresAt: string;
+  maxUses: number;
+  usedCount: number;
+}
+
+export interface AuthPayload {
+  user: User;
+  family: Family;
+}
+
+export interface OperationLog {
+  id: string;
+  actorId: string;
+  actorName: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  targetName: string;
+  detail: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface PlatformSettings {
+  smtpHost: string;
+  smtpPort: number;
+  smtpUsername: string;
+  smtpPasswordConfigured: boolean;
+  smtpSecure: boolean;
+  fromEmail: string;
+  fromName: string;
+  updatedAt: string;
+}
+
+export interface PlatformSettingsInput {
+  smtpHost: string;
+  smtpPort: number;
+  smtpUsername: string;
+  smtpPassword: string;
+  smtpSecure: boolean;
+  fromEmail: string;
+  fromName: string;
+}
+
 export interface Baby {
   id: string;
   name: string;
@@ -10,6 +85,40 @@ export interface Baby {
   garmentCount: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SizeReminder {
+  garmentId: string;
+  name: string;
+  size: string;
+  status: GarmentStatus;
+  level: 'soon' | 'tooSmall';
+  message: string;
+}
+
+export interface GrowthMeasurementInput {
+  measuredOn: string;
+  heightCm: number;
+  weightKg: number | null;
+}
+
+export interface GrowthMeasurement {
+  id: string;
+  measuredOn: string;
+  heightCm: number;
+  weightKg: number | null;
+}
+
+export interface SizeRecommendation {
+  size: string;
+  range: string;
+  message: string;
+  heightCm: number | null;
+}
+
+export interface GrowthResponse {
+  measurements: GrowthMeasurement[];
+  recommendation: SizeRecommendation;
 }
 
 export interface BabyInput {
@@ -30,7 +139,7 @@ export type Weather = '晴' | '多云' | '雨' | '雪';
 
 export interface Garment {
   id: string;
-  babyId: string | null;
+  babyId: string;
   name: string;
   category: Category;
   color: string;
@@ -49,7 +158,7 @@ export interface Garment {
 }
 
 export interface GarmentInput {
-  babyId: string | null;
+  babyId: string;
   name: string;
   category: Category;
   color: string;
@@ -66,7 +175,7 @@ export interface GarmentInput {
 
 export interface Outfit {
   id: string;
-  babyId: string | null;
+  babyId: string;
   wornOn: string;
   title: string;
   occasion: Occasion;
@@ -80,7 +189,7 @@ export interface Outfit {
 }
 
 export interface OutfitInput {
-  babyId: string | null;
+  babyId: string;
   wornOn: string;
   title: string;
   occasion: Occasion;
@@ -89,6 +198,26 @@ export interface OutfitInput {
   notes: string;
   source: 'manual' | 'recommended';
   itemIds: string[];
+}
+
+export interface WeatherCurrent {
+  location: string;
+  weather: Weather;
+  temperature: number;
+  feelsLike: number;
+  humidity: number;
+  windSpeed: number;
+  observedAt: string;
+  source: string;
+}
+
+export interface WeatherLocation {
+  id: number;
+  name: string;
+  admin1: string;
+  country: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface Suggestion {

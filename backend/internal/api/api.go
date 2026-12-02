@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/bippeishan/closetellie/backend/internal/config"
@@ -18,10 +19,13 @@ import (
 type Server struct {
 	store *store.Store
 	cfg   config.Config
+
+	weatherMu    sync.Mutex
+	weatherCache map[string]weatherCacheEntry
 }
 
 func NewServer(st *store.Store, cfg config.Config) *Server {
-	return &Server{store: st, cfg: cfg}
+	return &Server{store: st, cfg: cfg, weatherCache: make(map[string]weatherCacheEntry)}
 }
 
 func (s *Server) Router() http.Handler {
@@ -36,18 +40,44 @@ func (s *Server) Router() http.Handler {
 	})
 	r.Get("/api/readyz", s.ready)
 	r.Get("/api/meta", meta)
-	r.Post("/api/uploads", s.upload)
 
-	r.Route("/api", func(r chi.Router) {
-		r.Route("/babies", func(r chi.Router) {
+	// Auth endpoints are public; everything else requires a session.
+	r.Post("/api/auth/register", s.register)
+	r.Post("/api/auth/login", s.login)
+	r.Post("/api/auth/password/forgot", s.requestPasswordReset)
+	r.Post("/api/auth/password/reset", s.resetPassword)
+	r.Post("/api/auth/logout", s.logout)
+	r.Get("/api/auth/session", s.session)
+
+	r.Group(func(r chi.Router) {
+		r.Use(s.requireAuth)
+
+		r.Get("/api/auth/me", s.me)
+		r.Get("/api/family", s.getFamily)
+		r.Get("/api/family/logs", s.listOperationLogs)
+		r.Post("/api/family/invites", s.createInvite)
+		r.Patch("/api/family/members/{userId}", s.updateMemberRole)
+		r.Delete("/api/family/members/{userId}", s.removeMember)
+
+		r.Post("/api/uploads", s.upload)
+		uploads := http.StripPrefix("/uploads/", http.FileServer(http.Dir(s.cfg.UploadDir)))
+		r.Handle("/uploads/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "public, max-age=86400")
+			uploads.ServeHTTP(w, r)
+		}))
+
+		r.Route("/api/babies", func(r chi.Router) {
 			r.Get("/", s.listBabies)
 			r.Post("/", s.createBaby)
+			r.Get("/{id}/growth", s.getGrowth)
+			r.Post("/{id}/growth", s.saveGrowth)
+			r.Get("/{id}/size-reminders", s.listSizeReminders)
 			r.Get("/{id}", s.getBaby)
 			r.Put("/{id}", s.updateBaby)
 			r.Delete("/{id}", s.deleteBaby)
 		})
 
-		r.Route("/garments", func(r chi.Router) {
+		r.Route("/api/garments", func(r chi.Router) {
 			r.Get("/", s.listGarments)
 			r.Post("/", s.createGarment)
 			r.Get("/{id}", s.getGarment)
@@ -55,22 +85,25 @@ func (s *Server) Router() http.Handler {
 			r.Delete("/{id}", s.deleteGarment)
 		})
 
-		r.Route("/outfits", func(r chi.Router) {
+		r.Route("/api/outfits", func(r chi.Router) {
 			r.Get("/", s.listOutfits)
 			r.Post("/", s.createOutfit)
 			r.Get("/{id}", s.getOutfit)
 			r.Delete("/{id}", s.deleteOutfit)
 		})
 
-		r.Get("/suggest", s.suggest)
-		r.Get("/stats", s.stats)
+		r.Get("/api/weather/current", s.currentWeather)
+		r.Get("/api/weather/search", s.searchWeatherCities)
+		r.Get("/api/suggest", s.suggest)
+		r.Get("/api/stats", s.stats)
 	})
 
-	uploads := http.StripPrefix("/uploads/", http.FileServer(http.Dir(s.cfg.UploadDir)))
-	r.Handle("/uploads/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "public, max-age=86400")
-		uploads.ServeHTTP(w, r)
-	}))
+	r.Group(func(r chi.Router) {
+		r.Use(s.requireAuth)
+		r.Use(s.requirePlatformAdmin)
+		r.Get("/api/admin/settings", s.getPlatformSettings)
+		r.Put("/api/admin/settings", s.updatePlatformSettings)
+	})
 
 	return r
 }
@@ -95,6 +128,7 @@ func (s *Server) cors(next http.Handler) http.Handler {
 				}
 			}
 		}
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		if r.Method == http.MethodOptions {
@@ -181,20 +215,6 @@ func validUUID(s string) bool {
 	return true
 }
 
-func normalizeOptionalUUID(s *string) (*string, error) {
-	if s == nil {
-		return nil, nil
-	}
-	value := trim(*s)
-	if value == "" {
-		return nil, nil
-	}
-	if !validUUID(value) {
-		return nil, errors.New("invalid id")
-	}
-	return &value, nil
-}
-
 func badRequest(w http.ResponseWriter, message string) {
 	writeError(w, http.StatusBadRequest, message)
 }
@@ -275,11 +295,9 @@ func validateGarment(in *models.GarmentInput) error {
 	if in.Warmth < 1 || in.Warmth > 5 {
 		return errors.New("保暖等级需要在 1 到 5 之间")
 	}
-	babyID, err := normalizeOptionalUUID(in.BabyID)
-	if err != nil {
-		return errors.New("宝宝 ID 不正确")
+	if !validUUID(in.BabyID) {
+		return errors.New("请选择宝宝")
 	}
-	in.BabyID = babyID
 	return nil
 }
 
@@ -310,10 +328,8 @@ func validateOutfit(in *models.OutfitInput) error {
 	if in.Temperature < -30 || in.Temperature > 50 {
 		in.Temperature = 22
 	}
-	babyID, err := normalizeOptionalUUID(in.BabyID)
-	if err != nil {
-		return errors.New("宝宝 ID 不正确")
+	if !validUUID(in.BabyID) {
+		return errors.New("请选择宝宝")
 	}
-	in.BabyID = babyID
 	return nil
 }

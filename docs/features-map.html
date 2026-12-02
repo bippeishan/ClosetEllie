@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>宝宝衣橱 · 功能地图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FBF7F1'/%3E%3Cellipse cx='18' cy='30' rx='11' ry='13' fill='%23E4B49B'/%3E%3Cellipse cx='46' cy='30' rx='11' ry='13' fill='%23E4B49B'/%3E%3Crect x='16' y='11' width='32' height='34' rx='16' fill='%23C97C5D'/%3E%3Ccircle cx='26' cy='27' r='2.6' fill='%232F2A26'/%3E%3Ccircle cx='38' cy='27' r='2.6' fill='%232F2A26'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#fbf7f1; --paper2:#fdfbf7; --cream:#f2e8da; --cream2:#f9f3ea;
+  --ink:#2f2a26; --ink2:#574f47; --muted:#857a6f; --faint:#b6aa9d;
+  --clay:#c97c5d; --clay2:#b56648; --claySoft:#f8ece4; --clayLine:#e4b49b;
+  --sage:#7d9b82; --sageDeep:#58705c; --sageSoft:#eef4ee;
+  --sky:#7d9fb5; --skySoft:#eef5f8;
+  --butter:#ecc36b; --butterSoft:#fdf6e6;
+  --rose:#d69a93; --roseSoft:#fbeeec;
+  --line:rgba(47,42,38,.08); --line2:rgba(47,42,38,.05);
+  --shadow:0 28px 70px -42px rgba(47,42,38,.55);
+  --radius:26px;
+  --sans:"Avenir Next","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","Noto Serif SC","STSong","Georgia",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:94px}
+body{
+  margin:0; color:var(--ink); background:var(--paper); font-family:var(--sans);
+  font-size:14px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 6% -4%, rgba(240,217,204,.7), transparent 36%),
+    radial-gradient(circle at 96% 3%, rgba(220,232,239,.55), transparent 32%),
+    radial-gradient(circle at 50% 102%, rgba(247,232,194,.42), transparent 42%);
+  background-attachment:fixed;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.32;
+  background-image:radial-gradient(rgba(47,42,38,.14) 1px, transparent 1px);
+  background-size:26px 26px;
+  mask-image:linear-gradient(to bottom, #000 0%, transparent 70%);
+}
+a{color:inherit}
+button{font:inherit}
+::selection{background:var(--claySoft); color:var(--ink)}
+code{font-family:"SFMono-Regular",Consolas,monospace; font-size:.88em; background:rgba(47,42,38,.06); padding:1px 5px; border-radius:6px}
+
+.topbar{
+  position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:18px;
+  padding:11px clamp(16px,4vw,48px); border-bottom:1px solid var(--line);
+  background:rgba(251,247,241,.82); backdrop-filter:blur(16px);
+}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; flex-shrink:0}
+.brand svg{width:38px; height:38px; filter:drop-shadow(0 4px 6px rgba(47,42,38,.08))}
+.brand strong{display:block; font-family:var(--serif); font-size:17px; line-height:1.1; letter-spacing:.01em}
+.brand small{display:block; margin-top:2px; font-size:9px; letter-spacing:.24em; color:var(--faint)}
+.topnav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  padding:7px 11px; border-radius:999px; text-decoration:none; color:var(--muted);
+  font-size:12px; white-space:nowrap; transition:.2s;
+}
+.topnav a:hover,.topnav a.active{background:var(--cream2); color:var(--ink)}
+.doc-link{
+  flex-shrink:0; text-decoration:none; font-size:11.5px; color:var(--clay2);
+  border:1px solid var(--clayLine); background:rgba(255,255,255,.45);
+  padding:7px 12px; border-radius:999px; transition:.2s; white-space:nowrap;
+}
+.doc-link:hover{background:var(--claySoft)}
+
+.hero{
+  max-width:1240px; margin:0 auto; padding:clamp(44px,7vw,88px) clamp(18px,4vw,48px) 28px;
+  display:grid; grid-template-columns:1.15fr .85fr; gap:clamp(28px,5vw,64px); align-items:center;
+}
+.eyebrow{font-size:10px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--clay)}
+.hero h1{
+  margin:12px 0 0; font-family:var(--sans); font-weight:700;
+  font-size:clamp(42px,6.2vw,76px); line-height:1.06; letter-spacing:-.045em;
+}
+.hero h1 em{
+  font-style:normal; color:var(--clay2);
+  background:linear-gradient(transparent 66%, var(--claySoft) 66%);
+}
+.lede{margin:20px 0 0; max-width:520px; color:var(--muted); font-size:15px; line-height:1.8}
+.hero-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:26px}
+.btn{
+  display:inline-flex; align-items:center; gap:7px; text-decoration:none; border-radius:999px;
+  padding:11px 18px; font-size:12.5px; font-weight:600; transition:.2s; border:1px solid transparent;
+}
+.btn.primary{background:var(--clay); color:#fff; box-shadow:0 12px 26px -14px rgba(201,124,93,.9)}
+.btn.primary:hover{background:var(--clay2); transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.55); border-color:var(--line); color:var(--ink2)}
+.btn.ghost:hover{border-color:var(--clayLine); background:#fff}
+
+.hero-panel{
+  position:relative; overflow:hidden; border:1px solid var(--line); border-radius:32px;
+  background:rgba(255,255,255,.7); box-shadow:var(--shadow); padding:24px;
+  backdrop-filter:blur(10px);
+}
+.hero-panel::before{
+  content:""; position:absolute; width:220px; height:220px; right:-70px; top:-80px;
+  border-radius:50%; background:radial-gradient(circle, rgba(240,217,204,.9), transparent 68%);
+}
+.hero-panel::after{
+  content:""; position:absolute; width:180px; height:180px; left:-80px; bottom:-100px;
+  border-radius:50%; background:radial-gradient(circle, rgba(220,232,239,.8), transparent 68%);
+}
+.stat-grid{position:relative; display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.stat{background:var(--cream2); border-radius:20px; padding:15px 16px}
+.stat .num{display:block; font-family:var(--serif); font-size:34px; line-height:1; letter-spacing:-.02em}
+.stat .label{display:block; margin-top:7px; font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--muted)}
+.stat.accent{background:var(--clay); color:#fff}
+.stat.accent .label{color:rgba(255,255,255,.72)}
+.hero-note{
+  position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+  margin-top:14px; padding:11px 13px; border-radius:14px; background:rgba(251,247,241,.8);
+  font-size:10.5px; color:var(--muted);
+}
+.status-dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px}
+.status-dot.done{background:var(--sage)}
+.status-dot.partial{background:var(--butter)}
+.status-dot.todo{background:var(--faint)}
+.hero-mark{position:absolute; right:18px; bottom:12px; opacity:.1; pointer-events:none}
+.hero-mark svg{width:120px; height:120px}
+
+.legend-strip{
+  max-width:1240px; margin:0 auto; padding:0 clamp(18px,4vw,48px) 8px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; color:var(--faint); font-size:10.5px;
+}
+.legend-strip .title{font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.badge{
+  display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:2.5px 8px;
+  font-size:9.5px; font-weight:700; line-height:1.5; white-space:nowrap;
+}
+.badge.p0{background:var(--clay); color:#fff}
+.badge.p1{background:var(--skySoft); color:#4d6d80; border:1px solid rgba(125,159,181,.25)}
+.badge.p2{background:var(--cream); color:var(--muted)}
+.badge.done{background:var(--sageSoft); color:var(--sageDeep)}
+.badge.partial{background:var(--butterSoft); color:#8a6a1f}
+.badge.todo{background:#f1eee9; color:var(--faint)}
+.badge-list{display:flex; flex-wrap:wrap; gap:4px}
+
+.section{max-width:1240px; margin:0 auto; padding:clamp(34px,5.6vw,62px) clamp(18px,4vw,48px)}
+.section + .section{border-top:1px solid var(--line)}
+.section-head{max-width:780px; margin-bottom:24px}
+.section-head h2{margin:8px 0 8px; font-family:var(--sans); font-size:clamp(27px,3.8vw,40px); line-height:1.16; letter-spacing:-.038em; font-weight:700}
+.section-head p{margin:0; color:var(--muted); font-size:13px; line-height:1.75}
+.section-tools{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px}
+.tool-btn{
+  border:1px solid var(--line); background:rgba(255,255,255,.6); color:var(--muted);
+  border-radius:999px; padding:6px 12px; font-size:11px; cursor:pointer; transition:.2s;
+}
+.tool-btn:hover{border-color:var(--clayLine); color:var(--ink); background:#fff}
+.filter-bar{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-bottom:18px}
+.filter-bar button{
+  border:1px solid var(--line); background:rgba(255,255,255,.58); color:var(--muted);
+  border-radius:999px; padding:6px 12px; font-size:11px; cursor:pointer; transition:.2s;
+}
+.filter-bar button:hover{border-color:var(--clayLine); color:var(--ink)}
+.filter-bar button.active{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+.filter-count{margin-left:auto; font-size:10.5px; color:var(--faint)}
+
+.module-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px}
+.module-card{
+  display:flex; flex-direction:column; min-height:232px; padding:17px; text-decoration:none;
+  border:1px solid var(--line); border-radius:24px; background:rgba(255,255,255,.68);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset; transition:transform .28s, box-shadow .28s, border-color .28s;
+  animation:fadeUp .55s both;
+}
+.module-card:hover{transform:translateY(-4px); border-color:var(--clayLine); box-shadow:var(--shadow)}
+.module-card[hidden]{display:none}
+.module-card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.module-icon{
+  display:grid; place-items:center; width:42px; height:42px; flex-shrink:0;
+  border-radius:14px; background:var(--cream2); font-size:21px;
+}
+.module-card h3{margin:12px 0 0; font-family:var(--serif); font-size:19px; line-height:1.2; letter-spacing:-.01em}
+.module-card p{margin:5px 0 0; color:var(--muted); font-size:11.5px; line-height:1.6}
+.tag-list{display:flex; flex-wrap:wrap; gap:4px; margin-top:10px}
+.tag{font-size:9.5px; color:var(--ink2); background:var(--cream2); border-radius:999px; padding:2.5px 7px}
+.progress-line{height:5px; border-radius:999px; background:var(--cream); overflow:hidden; margin-top:auto}
+.progress-line span{display:block; height:100%; border-radius:999px; background:var(--sage); transition:width .8s ease}
+.status-partial .progress-line span{background:var(--butter)}
+.status-todo .progress-line span{background:var(--faint)}
+.module-card-meta{display:flex; align-items:center; justify-content:space-between; margin-top:6px; font-size:9.5px; color:var(--faint)}
+.module-card-meta .pct{font-weight:700; color:var(--muted)}
+.loop-steps{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:11px; position:relative}
+.loop-steps::before{
+  content:""; position:absolute; top:31px; left:9%; right:9%; height:1px;
+  background:linear-gradient(90deg, transparent, var(--clayLine), transparent);
+}
+.loop-step{
+  position:relative; z-index:1; padding:15px 12px 14px; text-align:center;
+  border:1px solid var(--line); border-radius:22px; background:rgba(255,255,255,.66);
+}
+.step-no{
+  display:inline-grid; place-items:center; width:32px; height:32px; border-radius:50%;
+  background:var(--paper2); border:1px solid var(--clayLine); color:var(--clay2);
+  font-size:10px; font-weight:800; letter-spacing:.04em;
+}
+.step-icon{display:block; margin-top:10px; font-size:26px; line-height:1}
+.loop-step h3{margin:7px 0 3px; font-size:12.5px}
+.loop-step p{margin:0; color:var(--muted); font-size:10.5px; line-height:1.55}
+.feedback-loop{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;
+  margin-top:14px; padding:9px 14px; border:1px dashed var(--clayLine); border-radius:999px;
+  background:rgba(248,236,228,.45); color:var(--clay2); font-size:10.5px;
+}
+.feedback-loop b{font-weight:700}
+.loop-io{display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:10px; margin-top:16px}
+.io-card{padding:13px 15px; border-radius:18px; background:var(--cream2); border:1px solid var(--line2)}
+.io-card h4{margin:0; font-size:9.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--clay)}
+.chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:7px}
+.chip{font-size:10px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:2.5px 8px; color:var(--ink2)}
+.engine-card{
+  display:flex; flex-direction:column; justify-content:center; padding:13px 16px;
+  border-radius:18px; background:var(--ink); color:var(--paper);
+}
+.engine-card strong{font-family:var(--serif); font-size:17px; font-weight:600}
+.engine-card small{margin-top:3px; font-size:10px; color:rgba(253,251,247,.62)}
+
+.card{
+  border:1px solid var(--line); border-radius:28px; background:rgba(255,255,255,.7);
+  box-shadow:var(--shadow); padding:clamp(18px,3vw,26px); backdrop-filter:blur(8px);
+}
+.status-layout{display:grid; grid-template-columns:.8fr 1.2fr; gap:14px; align-items:start}
+.donut-wrap{display:flex; align-items:center; gap:20px}
+.donut{
+  --pct:33; position:relative; display:grid; place-items:center; width:128px; height:128px;
+  flex-shrink:0; border-radius:50%;
+  background:conic-gradient(var(--sage) calc(var(--pct) * 1%), var(--cream) 0);
+}
+.donut::before{content:""; position:absolute; inset:11px; border-radius:50%; background:var(--paper2)}
+.donut strong{position:relative; font-family:var(--serif); font-size:30px; line-height:1}
+.donut small{position:relative; display:block; margin-top:2px; text-align:center; font-size:8.5px; letter-spacing:.1em; color:var(--faint)}
+.status-legend{display:grid; gap:6px; margin-top:12px; font-size:10.5px; color:var(--muted)}
+.status-legend div{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.status-legend b{color:var(--ink); font-weight:700}
+.status-note{margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line2); color:var(--faint); font-size:10px; line-height:1.6}
+.progress-list{display:grid; align-content:center}
+.progress-row{
+  display:grid; grid-template-columns:22px minmax(78px,1.05fr) auto minmax(70px,1.5fr) 42px;
+  align-items:center; gap:7px; padding:6px 0; border-bottom:1px dashed var(--line2);
+  text-decoration:none; color:inherit;
+}
+.progress-row:last-child{border-bottom:0}
+.row-icon{font-size:14px; text-align:center}
+.row-name{display:flex; align-items:center; gap:4px; min-width:0; font-size:10.5px; font-weight:600; white-space:nowrap}
+.row-name em{font-style:normal; font-size:8px; color:var(--faint); margin-left:3px}
+.row-bar{height:5px; border-radius:999px; background:var(--cream); overflow:hidden}
+.row-bar span{display:block; height:100%; border-radius:999px; background:var(--sage)}
+.status-partial .row-bar span,.row-bar.partial span{background:var(--butter)}
+.row-bar.todo span{background:var(--faint)}
+.row-num{font-size:9px; color:var(--faint); text-align:right; font-variant-numeric:tabular-nums}
+.gap-title{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:26px 0 12px}
+.gap-title h3{margin:0; font-family:var(--serif); font-size:22px; font-weight:600}
+.gap-title span{display:none; font-size:10.5px; color:var(--faint)}
+.gap-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.gap-card{position:relative; padding:14px 15px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.62)}
+.gap-index{position:absolute; right:12px; top:8px; font-family:var(--serif); font-size:21px; color:var(--claySoft)}
+.gap-card h4{margin:8px 0 3px; font-size:12.5px}
+.gap-card p{margin:0; color:var(--muted); font-size:10.5px; line-height:1.6}
+.gap-impact{display:inline-block; margin-top:8px; font-size:9.5px; color:var(--clay2); background:var(--claySoft); border-radius:999px; padding:2px 7px}
+
+.modules-layout{display:grid; grid-template-columns:236px minmax(0,1fr); gap:20px; align-items:start}
+.module-index{
+  position:sticky; top:82px; display:flex; flex-direction:column; gap:3px; padding:7px;
+  max-height:calc(100vh - 104px); overflow:auto; border:1px solid var(--line);
+  border-radius:20px; background:rgba(255,255,255,.58); backdrop-filter:blur(10px);
+}
+.index-item{
+  display:flex; align-items:center; gap:7px; padding:7px 8px; border-radius:11px;
+  text-decoration:none; color:var(--ink2); transition:.2s;
+}
+.index-item:hover,.index-item.active{background:var(--cream2); color:var(--ink)}
+.index-icon{font-size:13px; flex-shrink:0}
+.index-text{display:flex; flex-direction:column; min-width:0}
+.index-text strong{font-size:10.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.index-text small{font-size:8.5px; color:var(--faint)}
+.index-dot{width:6px; height:6px; border-radius:50%; margin-left:auto; flex-shrink:0}
+.index-dot.done{background:var(--sage)}
+.index-dot.partial{background:var(--butter)}
+.index-dot.todo{background:var(--faint)}
+
+.module-detail{
+  margin-bottom:10px; border:1px solid var(--line); border-radius:22px;
+  background:rgba(255,255,255,.7); overflow:hidden; scroll-margin-top:0;
+}
+.module-detail[hidden]{display:none}
+.module-detail[open]{box-shadow:var(--shadow); border-color:rgba(228,180,155,.5)}
+.module-detail summary{
+  display:grid; grid-template-columns:42px minmax(0,1fr) auto 92px 16px; gap:11px;
+  align-items:center; padding:14px 16px; cursor:pointer; list-style:none;
+}
+.module-detail summary::-webkit-details-marker{display:none}
+.detail-icon{display:grid; place-items:center; width:42px; height:42px; border-radius:14px; background:var(--cream2); font-size:21px}
+.detail-no{display:block; font-size:8.5px; letter-spacing:.15em; color:var(--faint)}
+.detail-title{display:block; font-family:var(--serif); font-size:17.5px; line-height:1.2}
+.detail-sub{display:block; margin-top:1px; color:var(--muted); font-size:10px; line-height:1.4}
+.detail-progress{width:92px}
+.detail-progress .bar{height:4px; border-radius:999px; background:var(--cream); overflow:hidden}
+.detail-progress .bar span{display:block; height:100%; border-radius:999px; background:var(--sage)}
+.status-partial .detail-progress .bar span{background:var(--butter)}
+.status-todo .detail-progress .bar span{background:var(--faint)}
+.detail-progress small{display:block; margin-top:3px; text-align:right; font-size:8.5px; color:var(--faint)}
+.chevron{width:7px; height:7px; border-right:1.5px solid var(--faint); border-bottom:1.5px solid var(--faint); transform:rotate(45deg); transition:.2s}
+.module-detail[open] .chevron{transform:rotate(-135deg)}
+.detail-body{padding:0 16px 18px; border-top:1px solid var(--line2)}
+.detail-summary{margin:13px 0 0; color:var(--muted); font-size:11.5px; line-height:1.7}
+.module-note{
+  margin-top:11px; padding:10px 12px; border-radius:12px; background:var(--butterSoft);
+  color:#7a6224; font-size:10.5px; line-height:1.6;
+}
+.module-note b{font-weight:700}
+.feature-groups{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:13px}
+.feature-groups.single{grid-template-columns:1fr}
+.feature-group{min-width:0; padding:11px 12px; border-radius:14px; background:var(--cream2)}
+.feature-group-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; padding-bottom:7px; border-bottom:1px solid var(--line2)}
+.feature-group-head h4{margin:0; font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--clay)}
+.feature-group-head span{font-size:8.5px; color:var(--faint); font-variant-numeric:tabular-nums}
+.feature-list{display:grid; gap:4px; margin:0; padding:0; list-style:none}
+.feature-list li{display:flex; gap:6px; color:var(--ink2); font-size:10.5px; line-height:1.5}
+.feature-list li.done{color:var(--ink)}
+.check{
+  display:grid; place-items:center; width:13px; height:13px; flex-shrink:0; margin-top:1px;
+  border:1px solid var(--faint); border-radius:4px; background:transparent; color:transparent;
+  font-size:8px; line-height:1;
+}
+.done .check{background:var(--sage); border-color:var(--sage); color:#fff}
+.empty-row{padding:10px; border:1px dashed var(--line); border-radius:12px; color:var(--faint); font-size:10.5px; text-align:center}
+
+.roadmap-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+.roadmap-card{position:relative; overflow:hidden; padding:20px; border:1px solid var(--line); border-radius:22px; background:rgba(255,255,255,.68)}
+.roadmap-card::before{content:""; position:absolute; inset:0 0 auto; height:4px; background:var(--clay)}
+.roadmap-card.v1::before{background:var(--sky)}
+.roadmap-card.v2::before{background:var(--sage)}
+.roadmap-card .phase{font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--clay)}
+.roadmap-card.v1 .phase{color:#4d6d80}
+.roadmap-card.v2 .phase{color:var(--sageDeep)}
+.roadmap-card h3{margin:4px 0 2px; font-family:var(--serif); font-size:22px; font-weight:600}
+.roadmap-card > p{margin:0; color:var(--faint); font-size:10px}
+.roadmap-card ol{display:grid; gap:6px; margin:14px 0 0; padding-left:17px; color:var(--ink2); font-size:10.5px; line-height:1.55}
+.roadmap-card li::marker{color:var(--faint); font-size:9px}
+.roadmap-note{margin-top:12px; padding:10px 14px; border-radius:12px; background:var(--ink); color:rgba(253,251,247,.75); font-size:10.5px; text-align:center}
+
+.model-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.model-group{padding:14px; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.66)}
+.model-group h4{margin:0 0 8px; font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--clay)}
+.entity{display:inline-flex; align-items:center; gap:4px; margin:2px 2px 0 0; padding:3px 8px; border:1px solid var(--line); border-radius:999px; background:var(--cream2); font-size:10px; color:var(--ink2)}
+.entity.primary{background:var(--claySoft); border-color:var(--clayLine); color:var(--clay2); font-weight:700}
+.model-flow{
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:12px; padding:13px 16px;
+  border-radius:16px; background:var(--ink); color:var(--paper); font-size:10.5px;
+}
+.model-flow .arrow{color:var(--clayLine)}
+
+.nonfunc-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.nonfunc-card{padding:14px 15px; border:1px solid var(--line); border-radius:17px; background:rgba(255,255,255,.62)}
+.nonfunc-card .ni{font-size:19px; line-height:1}
+.nonfunc-card h4{margin:7px 0 3px; font-size:12px}
+.nonfunc-card p{margin:0; color:var(--muted); font-size:10.5px; line-height:1.55}
+.closing-grid{display:grid; grid-template-columns:1.2fr .8fr; gap:14px}
+.accept-list{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:13px 0 0; padding:0; list-style:none}
+.accept-list li{display:flex; gap:7px; padding:8px 9px; border-radius:11px; background:var(--cream2); color:var(--ink2); font-size:10.5px; line-height:1.5}
+.scope-card{padding:24px; border-radius:26px; background:var(--ink); color:var(--paper)}
+.scope-card .eyebrow{color:var(--clayLine)}
+.scope-card h3{margin:8px 0 0; font-family:var(--serif); font-size:22px; font-weight:600}
+.scope-card p{margin:8px 0 0; color:rgba(253,251,247,.62); font-size:10.5px; line-height:1.7}
+.scope-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:13px}
+.scope-list span{padding:4px 9px; border:1px dashed rgba(253,251,247,.22); border-radius:999px; color:rgba(253,251,247,.5); font-size:10px; text-decoration:line-through}
+
+.footer{max-width:1240px; margin:0 auto; padding:28px clamp(18px,4vw,48px) 46px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; color:var(--faint); font-size:10.5px}
+.footer a{color:var(--clay2); text-decoration:none}
+.footer a:hover{text-decoration:underline}
+
+@keyframes fadeUp{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important; scroll-behavior:auto !important}}
+
+@media (max-width:1020px){
+  .hero{grid-template-columns:1fr; gap:26px}
+  .hero-panel{max-width:560px}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modules-layout{grid-template-columns:1fr}
+  .module-index{position:sticky; top:61px; z-index:30; flex-direction:row; max-height:none; overflow-x:auto; padding:6px; border-radius:14px; background:rgba(253,251,247,.98); box-shadow:0 10px 24px -24px rgba(47,42,38,.65)}
+  .index-item{flex:0 0 auto; padding:6px 8px}
+  .index-text small{display:none}
+  .status-layout{grid-template-columns:1fr}
+  .model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .topbar{gap:10px; padding:9px 14px}
+  .brand svg{width:32px; height:32px}
+  .brand strong{font-size:15px}
+  .brand small{display:none}
+  .topnav a{padding:6px 8px; font-size:10.5px}
+  .doc-link{padding:6px 9px; font-size:10px}
+  .hero{padding-top:32px}
+  .hero h1{font-size:clamp(38px,12vw,56px)}
+  .stat .num{font-size:28px}
+  .loop-steps{grid-template-columns:1fr; gap:8px}
+  .loop-steps::before{display:none}
+  .loop-step{display:grid; grid-template-columns:32px 34px 1fr; align-items:center; gap:9px; text-align:left; padding:10px 12px}
+  .step-icon{margin:0; font-size:22px}
+  .loop-step h3{margin:0; font-size:12px}
+  .loop-step p{grid-column:3; margin-top:-3px}
+  .loop-io{grid-template-columns:1fr}
+  .module-grid{grid-template-columns:1fr}
+  .module-card{min-height:0}
+  .gap-grid{grid-template-columns:1fr}
+  .feature-groups{grid-template-columns:1fr}
+  .module-detail{scroll-margin-top:76px}
+  .module-detail summary{grid-template-columns:36px minmax(0,1fr) 16px; gap:9px; padding:12px}
+  .detail-icon{width:36px; height:36px; font-size:18px}
+  .detail-progress{grid-column:2/3; width:100%}
+  .detail-body{padding:0 12px 14px}
+  .module-detail .badge-list{grid-column:2/3}
+  .roadmap-grid{grid-template-columns:1fr}
+  .model-grid{grid-template-columns:1fr}
+  .closing-grid{grid-template-columns:1fr}
+  .accept-list{grid-template-columns:1fr}
+  .nonfunc-grid{grid-template-columns:1fr 1fr}
+  .progress-row{grid-template-columns:20px minmax(70px,1fr) auto 55px; gap:6px}
+  .progress-row .row-bar{grid-column:2/4}
+  .progress-row .row-num{grid-column:4; grid-row:1}
+  .footer{padding-bottom:32px}
+  .filter-count{width:100%; margin-left:0}
+  .gap-title span{display:block}
+}
+@media print{
+  .topbar,.filter-bar,.section-tools,.footer{display:none}
+  body{background:#fff}
+  .section{page-break-inside:avoid}
+  .module-detail{border:1px solid #ddd}
+  .module-detail[open]{box-shadow:none}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="衣橱小象功能地图">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="18" cy="30" rx="11" ry="13" fill="#E4B49B"/>
+      <ellipse cx="46" cy="30" rx="11" ry="13" fill="#E4B49B"/>
+      <rect x="16" y="11" width="32" height="34" rx="16" fill="#C97C5D"/>
+      <path d="M32 41v9c0 6 7 7 8 1" fill="none" stroke="#C97C5D" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="26" cy="27" r="2.6" fill="#2F2A26"/>
+      <circle cx="38" cy="27" r="2.6" fill="#2F2A26"/>
+      <path d="M28 34c2 2 6 2 8 0" fill="none" stroke="#8C4C36" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span><strong>衣橱小象</strong><small>FEATURE MAP</small></span>
+  </a>
+  <nav class="topnav" aria-label="页面导航">
+    <a href="#map">功能地图</a>
+    <a href="#loop">MVP 闭环</a>
+    <a href="#status">当前进度</a>
+    <a href="#modules">模块清单</a>
+    <a href="#roadmap">路线图</a>
+    <a href="#model">数据模型</a>
+  </nav>
+  <a class="doc-link" href="FEATURES.md">原文档 ↗</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">BABY WARDROBE · FEATURE MAP</p>
+      <h1>宝宝衣橱<br><em>功能地图</em></h1>
+      <p class="lede">把衣服录清楚，把每天穿什么想明白，把穿过的日子留下来。这份可视化清单帮你快速看清：哪些已经可用、哪些只是部分完成、下一步该补什么。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#loop">从 MVP 闭环看起 →</a>
+        <a class="btn ghost" href="#modules">展开 12 个模块</a>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="stat-grid">
+        <div class="stat"><span class="num">12</span><span class="label">功能模块</span></div>
+        <div class="stat"><span class="num">187</span><span class="label">功能点</span></div>
+        <div class="stat accent"><span class="num">67</span><span class="label">已覆盖</span></div>
+        <div class="stat"><span class="num">36%</span><span class="label">清单完成度</span></div>
+      </div>
+      <div class="hero-note">
+        <span><i class="status-dot done"></i>4 个核心可用</span>
+        <span><i class="status-dot partial"></i>4 个部分可用</span>
+        <span><i class="status-dot todo"></i>4 个待开始</span>
+      </div>
+      <div class="hero-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <ellipse cx="18" cy="30" rx="11" ry="13" fill="#C97C5D"/>
+          <ellipse cx="46" cy="30" rx="11" ry="13" fill="#C97C5D"/>
+          <rect x="16" y="11" width="32" height="34" rx="16" fill="#C97C5D"/>
+          <circle cx="26" cy="27" r="2.6" fill="#FBF7F1"/>
+          <circle cx="38" cy="27" r="2.6" fill="#FBF7F1"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="legend-strip">
+    <span class="title">图例</span>
+    <span class="badge p0">P0</span><span>必须做 · MVP</span>
+    <span class="badge p1">P1</span><span>首个完整版本</span>
+    <span class="badge p2">P2</span><span>增强 / 商业化</span>
+    <span class="badge done">✅</span><span>核心可用</span>
+    <span class="badge partial">🟡</span><span>部分可用</span>
+    <span class="badge todo">⬜</span><span>待开始</span>
+  </div>
+
+  <section id="map" class="section">
+    <div class="section-head">
+      <p class="eyebrow">01 · FEATURE MAP</p>
+      <h2>一眼看懂 12 个模块</h2>
+      <p>“状态”看核心链路是否可用，“进度”看功能点覆盖了多少。两者不是一回事：比如衣物录入已经能用，但批量导入、图案版型、洗护记录还在清单里。这里按详细清单归纳为 12 个模块，总览中的“穿搭记录/日历”“数据/多端”做了合并。</p>
+    </div>
+    <div class="filter-bar" role="group" aria-label="模块筛选">
+      <button type="button" data-filter="all" class="active">全部</button>
+      <button type="button" data-filter="p0">P0</button>
+      <button type="button" data-filter="p1">P1</button>
+      <button type="button" data-filter="p2">P2</button>
+      <button type="button" data-filter="done">✅ 核心可用</button>
+      <button type="button" data-filter="partial">🟡 部分可用</button>
+      <button type="button" data-filter="todo">⬜ 待开始</button>
+      <span class="filter-count" id="filterCount">12 个模块</span>
+    </div>
+    <div class="module-grid" id="moduleGrid">
+      
+      <a class="module-card status-partial" href="#m-01" data-priority="p0 p1" data-status="partial" style="animation-delay:0ms">
+        <div class="module-card-top"><span class="module-icon">🏠</span><span class="badge-list"><span class="badge p0">P0</span><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span></div>
+        <h3>账号、家庭与权限</h3>
+        <p>一个家庭共享一个衣橱：邀请家人、分配权限，谁都能看到宝宝的衣物。</p>
+        <div class="tag-list"><span class="tag">家庭空间</span><span class="tag">成员邀请</span><span class="tag">角色权限</span><span class="tag">操作日志</span></div>
+        <div class="progress-line"><span style="width:60%"></span></div>
+        <div class="module-card-meta"><span>7 / 10 功能点</span><span class="pct">70%</span></div>
+      </a>
+      <a class="module-card status-done" href="#m-02" data-priority="p0" data-status="done" style="animation-delay:28ms">
+        <div class="module-card-top"><span class="module-icon">👶</span><span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span></div>
+        <h3>宝宝档案</h3>
+        <p>多宝宝、生日身高体重、体感与风格偏好，让推荐更懂每个孩子。</p>
+        <div class="tag-list"><span class="tag">多宝宝</span><span class="tag">生日身高</span><span class="tag">体感偏好</span><span class="tag">成长曲线</span></div>
+        <div class="progress-line"><span style="width:38%"></span></div>
+        <div class="module-card-meta"><span>5 / 13 功能点</span><span class="pct">38%</span></div>
+      </a>
+      <a class="module-card status-done" href="#m-03" data-priority="p0" data-status="done" style="animation-delay:56ms">
+        <div class="module-card-top"><span class="module-icon">👕</span><span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span></div>
+        <h3>衣物录入</h3>
+        <p>照片、分类、尺码、季节、保暖度、洗护状态，一件衣服的完整档案。</p>
+        <div class="tag-list"><span class="tag">照片</span><span class="tag">分类尺码</span><span class="tag">季节保暖</span><span class="tag">洗护状态</span></div>
+        <div class="progress-line"><span style="width:45%"></span></div>
+        <div class="module-card-meta"><span>13 / 29 功能点</span><span class="pct">45%</span></div>
+      </a>
+      <a class="module-card status-done" href="#m-04" data-priority="p0" data-status="done" style="animation-delay:84ms">
+        <div class="module-card-top"><span class="module-icon">🔍</span><span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span></div>
+        <h3>衣橱浏览与检索</h3>
+        <p>搜索、筛选、排序、统计，2 秒内找到今天要穿的那一件。</p>
+        <div class="tag-list"><span class="tag">搜索筛选</span><span class="tag">排序</span><span class="tag">闲置清单</span><span class="tag">衣橱报告</span></div>
+        <div class="progress-line"><span style="width:56%"></span></div>
+        <div class="module-card-meta"><span>9 / 16 功能点</span><span class="pct">56%</span></div>
+      </a>
+      <a class="module-card status-done" href="#m-05" data-priority="p0" data-status="done" style="animation-delay:112ms">
+        <div class="module-card-top"><span class="module-icon">✨</span><span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span></div>
+        <h3>每日穿搭推荐</h3>
+        <p>把天气、温度、场合、活动量变成一套能直接穿的搭配。</p>
+        <div class="tag-list"><span class="tag">天气温度</span><span class="tag">场合</span><span class="tag">换一套</span><span class="tag">反馈学习</span></div>
+        <div class="progress-line"><span style="width:53%"></span></div>
+        <div class="module-card-meta"><span>19 / 36 功能点</span><span class="pct">53%</span></div>
+      </a>
+      <a class="module-card status-partial" href="#m-06" data-priority="p0 p1" data-status="partial" style="animation-delay:140ms">
+        <div class="module-card-top"><span class="module-icon">📅</span><span class="badge-list"><span class="badge p0">P0</span><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span></div>
+        <h3>穿搭记录与日历</h3>
+        <p>今天穿了什么、穿了几次、哪套最常穿，日历里一眼看清。</p>
+        <div class="tag-list"><span class="tag">日历视图</span><span class="tag">穿着次数</span><span class="tag">闲置清单</span><span class="tag">分享图</span></div>
+        <div class="progress-line"><span style="width:38%"></span></div>
+        <div class="module-card-meta"><span>6 / 16 功能点</span><span class="pct">38%</span></div>
+      </a>
+      <a class="module-card status-partial" href="#m-07" data-priority="p1" data-status="partial" style="animation-delay:168ms">
+        <div class="module-card-top"><span class="module-icon">🫧</span><span class="badge-list"><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span></div>
+        <h3>洗护与收纳</h3>
+        <p>待洗、晾晒、收纳、换季，让衣服始终在正确的位置。</p>
+        <div class="tag-list"><span class="tag">待洗篮</span><span class="tag">洗护记录</span><span class="tag">收纳状态</span><span class="tag">换季清单</span></div>
+        <div class="progress-line"><span style="width:18%"></span></div>
+        <div class="module-card-meta"><span>2 / 11 功能点</span><span class="pct">18%</span></div>
+      </a>
+      <a class="module-card status-partial" href="#m-08" data-priority="p1" data-status="partial" style="animation-delay:196ms">
+        <div class="module-card-top"><span class="module-icon">📏</span><span class="badge-list"><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span></div>
+        <h3>尺码与成长</h3>
+        <p>身高体重 → 尺码建议 → 穿不下提醒 → 二宝传承。</p>
+        <div class="tag-list"><span class="tag">尺码建议</span><span class="tag">穿不下提醒</span><span class="tag">生长曲线</span><span class="tag">二宝传承</span></div>
+        <div class="progress-line"><span style="width:50%"></span></div>
+        <div class="module-card-meta"><span>6 / 12 功能点</span><span class="pct">50%</span></div>
+      </a>
+      <a class="module-card status-todo" href="#m-09" data-priority="p1" data-status="todo" style="animation-delay:224ms">
+        <div class="module-card-top"><span class="module-icon">🔔</span><span class="badge-list"><span class="badge p1">P1</span><span class="badge todo">⬜ 待开始</span></span></div>
+        <h3>提醒与通知</h3>
+        <p>天气、换季、待洗、尺码、家人操作，该提醒时提醒。</p>
+        <div class="tag-list"><span class="tag">天气提醒</span><span class="tag">待洗提醒</span><span class="tag">尺码提醒</span><span class="tag">推送渠道</span></div>
+        <div class="progress-line"><span style="width:0%"></span></div>
+        <div class="module-card-meta"><span>0 / 12 功能点</span><span class="pct">0%</span></div>
+      </a>
+      <a class="module-card status-todo" href="#m-10" data-priority="p2" data-status="todo" style="animation-delay:252ms">
+        <div class="module-card-top"><span class="module-icon">🤖</span><span class="badge-list"><span class="badge p2">P2</span><span class="badge todo">⬜ 待开始</span></span></div>
+        <h3>智能能力</h3>
+        <p>拍照识别、吊牌 OCR、自然语言录入，让录入更省力。</p>
+        <div class="tag-list"><span class="tag">拍照识别</span><span class="tag">吊牌 OCR</span><span class="tag">自然语言</span><span class="tag">个性化</span></div>
+        <div class="progress-line"><span style="width:0%"></span></div>
+        <div class="module-card-meta"><span>0 / 10 功能点</span><span class="pct">0%</span></div>
+      </a>
+      <a class="module-card status-todo" href="#m-11" data-priority="p1" data-status="todo" style="animation-delay:280ms">
+        <div class="module-card-top"><span class="module-icon">🔐</span><span class="badge-list"><span class="badge p1">P1</span><span class="badge todo">⬜ 待开始</span></span></div>
+        <h3>数据、设置与隐私</h3>
+        <p>温度体感、风格偏好、导出备份、隐私与权限，数据属于你。</p>
+        <div class="tag-list"><span class="tag">数据导出</span><span class="tag">备份恢复</span><span class="tag">隐私权限</span><span class="tag">离线</span></div>
+        <div class="progress-line"><span style="width:0%"></span></div>
+        <div class="module-card-meta"><span>0 / 13 功能点</span><span class="pct">0%</span></div>
+      </a>
+      <a class="module-card status-todo" href="#m-12" data-priority="p2" data-status="todo" style="animation-delay:308ms">
+        <div class="module-card-top"><span class="module-icon">📈</span><span class="badge-list"><span class="badge p2">P2</span><span class="badge todo">⬜ 待开始</span></span></div>
+        <h3>运营与商业化</h3>
+        <p>订阅、二手、内容、管理后台；先把自用体验做好，再考虑商业化。</p>
+        <div class="tag-list"><span class="tag">订阅</span><span class="tag">二手</span><span class="tag">内容社区</span><span class="tag">管理后台</span></div>
+        <div class="progress-line"><span style="width:0%"></span></div>
+        <div class="module-card-meta"><span>0 / 9 功能点</span><span class="pct">0%</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="loop" class="section">
+    <div class="section-head">
+      <p class="eyebrow">02 · MVP LOOP</p>
+      <h2>先把这条闭环跑通</h2>
+      <p>不是功能越多越好。宝宝衣橱的最小闭环只有五步：有“谁”、有“什么”、找得到、敢推荐、记得下。</p>
+    </div>
+    <div class="loop-steps">
+      <article class="loop-step">
+        <span class="step-no">01</span>
+        <span class="step-icon">👶</span>
+        <h3>宝宝档案</h3>
+        <p>先有“谁”<br>生日、身高、偏好</p>
+      </article>
+      <article class="loop-step">
+        <span class="step-no">02</span>
+        <span class="step-icon">👕</span>
+        <h3>衣物录入</h3>
+        <p>再有“有什么”<br>照片、尺码、季节</p>
+      </article>
+      <article class="loop-step">
+        <span class="step-no">03</span>
+        <span class="step-icon">🔍</span>
+        <h3>衣橱浏览</h3>
+        <p>2 秒内找得到<br>搜索、筛选、收藏</p>
+      </article>
+      <article class="loop-step">
+        <span class="step-no">04</span>
+        <span class="step-icon">✨</span>
+        <h3>每日推荐</h3>
+        <p>今天穿什么<br>天气、温度、场合</p>
+      </article>
+      <article class="loop-step">
+        <span class="step-no">05</span>
+        <span class="step-icon">📅</span>
+        <h3>穿搭记录</h3>
+        <p>穿过什么<br>一键记下这套</p>
+      </article>
+    </div>
+    <div class="feedback-loop"><b>穿搭记录</b><span>→</span>穿着反馈<span>→</span>下一次推荐更准<span>→</span>记录</div>
+    <div class="loop-io">
+      <div class="io-card">
+        <h4>推荐输入</h4>
+        <div class="chips"><span class="chip">天气</span><span class="chip">温度</span><span class="chip">场合</span><span class="chip">活动量</span><span class="chip">特殊需求</span></div>
+      </div>
+      <div class="engine-card">
+        <strong>推荐引擎</strong>
+        <small>季节 · 保暖度 · 场合 · 最爱 · 最近穿着 · 洗护状态 · 尺码</small>
+      </div>
+      <div class="io-card">
+        <h4>推荐输出</h4>
+        <div class="chips"><span class="chip">整套搭配</span><span class="chip">推荐理由</span><span class="chip">换一套</span><span class="chip">一键记录</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="status" class="section">
+    <div class="section-head">
+      <p class="eyebrow">03 · CURRENT STATE</p>
+      <h2>现在走到哪一步了</h2>
+      <p>核心链路已经可用，但离“家庭协作、换季不慌”还有距离。下面的进度按功能点勾选数计算，不代表核心功能不可用。</p>
+    </div>
+    <div class="status-layout">
+      <div class="card">
+        <div class="donut-wrap">
+          <div class="donut" style="--pct:34"><div><strong>34%</strong><small>OVERALL</small></div></div>
+          <div>
+            <div class="status-legend">
+              <div><span>✅ 核心可用</span><b>4 个模块</b></div>
+              <div><span>🟡 部分可用</span><b>4 个模块</b></div>
+              <div><span>⬜ 待开始</span><b>4 个模块</b></div>
+              <div><span>功能点覆盖</span><b>67 / 187</b></div>
+            </div>
+          </div>
+        </div>
+        <p class="status-note">进度 = 已勾选功能点 ÷ 清单总功能点。核心状态 = 主流程是否已经能真实使用。</p>
+      </div>
+      <div class="card progress-list">
+        
+        <a class="progress-row status-partial" href="#m-01">
+          <span class="row-icon">🏠</span>
+          <span class="row-name">账号、家庭与权限<em>P0/P1</em></span>
+          <span class="status-dot partial" title="部分可用"></span>
+          <span class="row-bar"><span style="width:60%"></span></span>
+          <span class="row-num">7/10</span>
+        </a>
+        <a class="progress-row status-done" href="#m-02">
+          <span class="row-icon">👶</span>
+          <span class="row-name">宝宝档案<em>P0</em></span>
+          <span class="status-dot done" title="核心可用"></span>
+          <span class="row-bar"><span style="width:38%"></span></span>
+          <span class="row-num">5/13</span>
+        </a>
+        <a class="progress-row status-done" href="#m-03">
+          <span class="row-icon">👕</span>
+          <span class="row-name">衣物录入<em>P0</em></span>
+          <span class="status-dot done" title="核心可用"></span>
+          <span class="row-bar"><span style="width:45%"></span></span>
+          <span class="row-num">13/29</span>
+        </a>
+        <a class="progress-row status-done" href="#m-04">
+          <span class="row-icon">🔍</span>
+          <span class="row-name">衣橱浏览与检索<em>P0</em></span>
+          <span class="status-dot done" title="核心可用"></span>
+          <span class="row-bar"><span style="width:56%"></span></span>
+          <span class="row-num">9/16</span>
+        </a>
+        <a class="progress-row status-done" href="#m-05">
+          <span class="row-icon">✨</span>
+          <span class="row-name">每日穿搭推荐<em>P0</em></span>
+          <span class="status-dot done" title="核心可用"></span>
+          <span class="row-bar"><span style="width:53%"></span></span>
+          <span class="row-num">19/36</span>
+        </a>
+        <a class="progress-row status-partial" href="#m-06">
+          <span class="row-icon">📅</span>
+          <span class="row-name">穿搭记录与日历<em>P0/P1</em></span>
+          <span class="status-dot partial" title="部分可用"></span>
+          <span class="row-bar"><span style="width:38%"></span></span>
+          <span class="row-num">6/16</span>
+        </a>
+        <a class="progress-row status-partial" href="#m-07">
+          <span class="row-icon">🫧</span>
+          <span class="row-name">洗护与收纳<em>P1</em></span>
+          <span class="status-dot partial" title="部分可用"></span>
+          <span class="row-bar"><span style="width:18%"></span></span>
+          <span class="row-num">2/11</span>
+        </a>
+        <a class="progress-row status-partial" href="#m-08">
+          <span class="row-icon">📏</span>
+          <span class="row-name">尺码与成长<em>P1</em></span>
+          <span class="status-dot partial" title="部分可用"></span>
+          <span class="row-bar"><span style="width:50%"></span></span>
+          <span class="row-num">6/12</span>
+        </a>
+        <a class="progress-row status-todo" href="#m-09">
+          <span class="row-icon">🔔</span>
+          <span class="row-name">提醒与通知<em>P1</em></span>
+          <span class="status-dot todo" title="待开始"></span>
+          <span class="row-bar todo"><span style="width:0%"></span></span>
+          <span class="row-num">0/12</span>
+        </a>
+        <a class="progress-row status-todo" href="#m-10">
+          <span class="row-icon">🤖</span>
+          <span class="row-name">智能能力<em>P2</em></span>
+          <span class="status-dot todo" title="待开始"></span>
+          <span class="row-bar todo"><span style="width:0%"></span></span>
+          <span class="row-num">0/10</span>
+        </a>
+        <a class="progress-row status-todo" href="#m-11">
+          <span class="row-icon">🔐</span>
+          <span class="row-name">数据、设置与隐私<em>P1</em></span>
+          <span class="status-dot todo" title="待开始"></span>
+          <span class="row-bar todo"><span style="width:0%"></span></span>
+          <span class="row-num">0/13</span>
+        </a>
+        <a class="progress-row status-todo" href="#m-12">
+          <span class="row-icon">📈</span>
+          <span class="row-name">运营与商业化<em>P2</em></span>
+          <span class="status-dot todo" title="待开始"></span>
+          <span class="row-bar todo"><span style="width:0%"></span></span>
+          <span class="row-num">0/9</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="gap-title">
+      <h3>下一步最值得补的 6 件事</h3>
+      <span>按“对日常体验的提升”排序</span>
+    </div>
+    <div class="gap-grid">
+      <article class="gap-card"><span class="gap-index">01</span><div class="badge-list"><span class="badge p1">P1</span></div><h4>天气增强</h4><p>当前天气已经自动获取，下一步补充紫外线、小时预报和出行提醒。</p><span class="gap-impact">影响：推荐精度</span></article>
+      <article class="gap-card"><span class="gap-index">02</span><div class="badge-list"><span class="badge p1">P1</span></div><h4>穿搭日历</h4><p>记录已经有了，但月历回看比列表更直观，也更有成长感。</p><span class="gap-impact">影响：回看与分享</span></article>
+      <article class="gap-card"><span class="gap-index">03</span><div class="badge-list"><span class="badge p1">P1</span></div><h4>穿着统计</h4><p>知道哪些衣服真正常穿，哪些买来只穿过一次。</p><span class="gap-impact">影响：消费决策</span></article>
+      <article class="gap-card"><span class="gap-index">04</span><div class="badge-list"><span class="badge p1">P1</span></div><h4>尺码建议与成长曲线</h4><p>现在能提醒厘米尺码快穿不下了，下一步补充尺码推荐和生长趋势。</p><span class="gap-impact">影响：换季整理</span></article>
+      <article class="gap-card"><span class="gap-index">05</span><div class="badge-list"><span class="badge p1">P1</span></div><h4>数据导出 / 备份</h4><p>数据不能只锁在一个浏览器里，导得出、搬得走才安心。</p><span class="gap-impact">影响：信任与安全</span></article>
+      <article class="gap-card"><span class="gap-index">06</span><div class="badge-list"><span class="badge p2">P2</span></div><h4>账号注销与数据删除</h4><p>离开家庭时，也要能清楚地带走或删除自己的账号数据。</p><span class="gap-impact">影响：隐私与控制</span></article>
+    </div>
+  </section>
+
+  <section id="modules" class="section">
+    <div class="section-head">
+      <p class="eyebrow">04 · MODULE CHECKLIST</p>
+      <h2>逐项阅读：12 个模块</h2>
+      <p>左侧索引可以直接跳转。宝宝档案与每日推荐默认展开，其他模块点开查看全部功能点；也可以用下方按钮全部展开。</p>
+      <div class="section-tools">
+        <button type="button" class="tool-btn" data-expand>全部展开</button>
+        <button type="button" class="tool-btn" data-collapse>全部收起</button>
+      </div>
+    </div>
+    <div class="modules-layout">
+      <aside class="module-index" aria-label="模块索引">
+        
+        <a class="index-item" href="#m-01" data-for="m-01">
+          <span class="index-icon">🏠</span>
+          <span class="index-text"><strong>01 账号、家庭与权限</strong><small>7 / 10 · 70%</small></span>
+          <span class="index-dot partial"></span>
+        </a>
+        <a class="index-item" href="#m-02" data-for="m-02">
+          <span class="index-icon">👶</span>
+          <span class="index-text"><strong>02 宝宝档案</strong><small>5 / 13 · 38%</small></span>
+          <span class="index-dot done"></span>
+        </a>
+        <a class="index-item" href="#m-03" data-for="m-03">
+          <span class="index-icon">👕</span>
+          <span class="index-text"><strong>03 衣物录入</strong><small>13 / 29 · 45%</small></span>
+          <span class="index-dot done"></span>
+        </a>
+        <a class="index-item" href="#m-04" data-for="m-04">
+          <span class="index-icon">🔍</span>
+          <span class="index-text"><strong>04 衣橱浏览与检索</strong><small>9 / 16 · 56%</small></span>
+          <span class="index-dot done"></span>
+        </a>
+        <a class="index-item" href="#m-05" data-for="m-05">
+          <span class="index-icon">✨</span>
+          <span class="index-text"><strong>05 每日穿搭推荐</strong><small>19 / 36 · 53%</small></span>
+          <span class="index-dot done"></span>
+        </a>
+        <a class="index-item" href="#m-06" data-for="m-06">
+          <span class="index-icon">📅</span>
+          <span class="index-text"><strong>06 穿搭记录与日历</strong><small>6 / 16 · 38%</small></span>
+          <span class="index-dot partial"></span>
+        </a>
+        <a class="index-item" href="#m-07" data-for="m-07">
+          <span class="index-icon">🫧</span>
+          <span class="index-text"><strong>07 洗护与收纳</strong><small>2 / 11 · 18%</small></span>
+          <span class="index-dot partial"></span>
+        </a>
+        <a class="index-item" href="#m-08" data-for="m-08">
+          <span class="index-icon">📏</span>
+          <span class="index-text"><strong>08 尺码与成长</strong><small>6 / 12 · 50%</small></span>
+          <span class="index-dot partial"></span>
+        </a>
+        <a class="index-item" href="#m-09" data-for="m-09">
+          <span class="index-icon">🔔</span>
+          <span class="index-text"><strong>09 提醒与通知</strong><small>0 / 12 · 0%</small></span>
+          <span class="index-dot todo"></span>
+        </a>
+        <a class="index-item" href="#m-10" data-for="m-10">
+          <span class="index-icon">🤖</span>
+          <span class="index-text"><strong>10 智能能力</strong><small>0 / 10 · 0%</small></span>
+          <span class="index-dot todo"></span>
+        </a>
+        <a class="index-item" href="#m-11" data-for="m-11">
+          <span class="index-icon">🔐</span>
+          <span class="index-text"><strong>11 数据、设置与隐私</strong><small>0 / 13 · 0%</small></span>
+          <span class="index-dot todo"></span>
+        </a>
+        <a class="index-item" href="#m-12" data-for="m-12">
+          <span class="index-icon">📈</span>
+          <span class="index-text"><strong>12 运营与商业化</strong><small>0 / 9 · 0%</small></span>
+          <span class="index-dot todo"></span>
+        </a>
+      </aside>
+      <div class="module-details" id="moduleDetails">
+        
+      <details class="module-detail status-partial" id="m-01" data-priority="p0 p1" data-status="partial">
+        <summary>
+          <span class="detail-icon">🏠</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 01</span><span class="detail-title">账号、家庭与权限</span><span class="detail-sub">家庭空间 · 成员邀请 · 角色权限</span></span>
+          <span class="badge-list"><span class="badge p0">P0</span><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:70%"></span></span><small>7 / 10 · 70%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">一个家庭共享一个衣橱：邀请家人、分配权限，谁都能看到宝宝的衣物。</p>
+          <div class="module-note"><b>说明：</b>账号与家庭是多人协作的基础；第三方登录、修改密码、设备管理可以后续再补。</div>
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>7 / 10</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>邮箱注册 / 登录</span></li><li class=""><span class="check"></span><span>微信 / Apple / Google 第三方登录（按目标平台选择）</span></li><li class="done"><span class="check">✓</span><span>忘记密码：通过邮箱发送一次性找回链接</span></li><li class="done"><span class="check">✓</span><span>家庭空间：一个家庭共享一个衣橱</span></li><li class="done"><span class="check">✓</span><span>邀请家庭成员（邀请码加入）</span></li><li class="done"><span class="check">✓</span><span>角色权限：拥有者、编辑者、只读</span></li><li class="done"><span class="check">✓</span><span>宝宝隐私：只允许家庭成员查看</span></li><li class="done"><span class="check">✓</span><span>操作日志：谁录入、谁修改、谁删除</span></li><li class=""><span class="check"></span><span>账号注销与数据删除</span></li><li class=""><span class="check"></span><span>多家庭切换（离异家庭、祖辈家庭等场景）</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-done" id="m-02" data-priority="p0" data-status="done" open>
+        <summary>
+          <span class="detail-icon">👶</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 02</span><span class="detail-title">宝宝档案</span><span class="detail-sub">多宝宝 · 生日身高 · 体感偏好</span></span>
+          <span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:38%"></span></span><small>5 / 13 · 38%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">多宝宝、生日身高体重、体感与风格偏好，让推荐更懂每个孩子。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>5 / 13</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>多宝宝建档与切换</span></li><li class="done"><span class="check">✓</span><span>名字 / 小名、生日、性别、头像</span></li><li class="done"><span class="check">✓</span><span>身高、体重、备注</span></li><li class="done"><span class="check">✓</span><span>自动计算月龄 / 年龄</span></li><li class="done"><span class="check">✓</span><span>每件衣物必须归属一个宝宝</span></li><li class=""><span class="check"></span><span>头围、鞋码、衣服常穿尺码</span></li><li class=""><span class="check"></span><span>成长记录：身高体重曲线、百分位参考</span></li><li class=""><span class="check"></span><span>体感偏好：怕热 / 怕冷 / 正常</span></li><li class=""><span class="check"></span><span>风格偏好：颜色、图案、裙装 / 裤装</span></li><li class=""><span class="check"></span><span>材质偏好与敏感肌 / 过敏标签</span></li><li class=""><span class="check"></span><span>场合模板：居家、外出、睡觉、运动、聚会</span></li><li class=""><span class="check"></span><span>宝宝照片与成长时刻</span></li><li class=""><span class="check"></span><span>宝宝归档（长大后保留历史，不再出现在日常推荐）</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-done" id="m-03" data-priority="p0" data-status="done">
+        <summary>
+          <span class="detail-icon">👕</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 03</span><span class="detail-title">衣物录入</span><span class="detail-sub">照片 · 分类尺码 · 季节保暖</span></span>
+          <span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:45%"></span></span><small>13 / 29 · 45%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">照片、分类、尺码、季节、保暖度、洗护状态，一件衣服的完整档案。</p>
+          
+          <div class="feature-groups">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>基础信息</h4><span>11 / 17</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>名称</span></li><li class="done"><span class="check">✓</span><span>分类：上装、下装、连衣裙、连体衣、外套、睡衣、鞋袜、配饰</span></li><li class="done"><span class="check">✓</span><span>颜色</span></li><li class="done"><span class="check">✓</span><span>品牌</span></li><li class="done"><span class="check">✓</span><span>尺码</span></li><li class="done"><span class="check">✓</span><span>季节：春 / 夏 / 秋 / 冬 / 四季</span></li><li class="done"><span class="check">✓</span><span>材质</span></li><li class="done"><span class="check">✓</span><span>保暖等级 1–5</span></li><li class="done"><span class="check">✓</span><span>状态：在衣橱 / 待洗 / 已退役</span></li><li class="done"><span class="check">✓</span><span>备注</span></li><li class="done"><span class="check">✓</span><span>最爱标记</span></li><li class=""><span class="check"></span><span>图案：纯色、条纹、碎花、卡通、格子</span></li><li class=""><span class="check"></span><span>版型：宽松 / 合身 / 紧身</span></li><li class=""><span class="check"></span><span>适合身高 / 月龄区间</span></li><li class=""><span class="check"></span><span>洗涤方式与洗护标签</span></li><li class=""><span class="check"></span><span>标签系统：自定义标签、场景标签</span></li><li class=""><span class="check"></span><span>衣物来源：新购、亲友赠、二手、传承</span></li></ul>
+          </section>
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>照片与识别</h4><span>2 / 7</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>单张图片上传（jpg / png / webp / gif）</span></li><li class="done"><span class="check">✓</span><span>无照片时按分类和颜色生成占位图</span></li><li class=""><span class="check"></span><span>多图上传、封面设置、排序</span></li><li class=""><span class="check"></span><span>拍照即录入：自动抠图 / 白底图</span></li><li class=""><span class="check"></span><span>吊牌 OCR：识别品牌、尺码、材质、洗涤方式</span></li><li class=""><span class="check"></span><span>拍照识别衣物属性：分类、颜色、图案</span></li><li class=""><span class="check"></span><span>相似衣物提醒，避免重复购买</span></li></ul>
+          </section>
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>批量与效率</h4><span>0 / 5</span></div>
+            <ul class="feature-list"><li class=""><span class="check"></span><span>批量导入（CSV / Excel）</span></li><li class=""><span class="check"></span><span>批量编辑状态、季节、归属宝宝</span></li><li class=""><span class="check"></span><span>批量导出</span></li><li class=""><span class="check"></span><span>复制上一件，快速录入同款不同色</span></li><li class=""><span class="check"></span><span>扫码 / 条码录入</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-done" id="m-04" data-priority="p0" data-status="done">
+        <summary>
+          <span class="detail-icon">🔍</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 04</span><span class="detail-title">衣橱浏览与检索</span><span class="detail-sub">搜索筛选 · 排序 · 闲置清单</span></span>
+          <span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:56%"></span></span><small>9 / 16 · 56%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">搜索、筛选、排序、统计，2 秒内找到今天要穿的那一件。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>9 / 16</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>卡片网格视图</span></li><li class="done"><span class="check">✓</span><span>按名称、品牌、颜色、备注搜索</span></li><li class="done"><span class="check">✓</span><span>按分类筛选</span></li><li class="done"><span class="check">✓</span><span>按季节筛选</span></li><li class="done"><span class="check">✓</span><span>按状态筛选（在衣橱 / 待洗 / 已退役）</span></li><li class="done"><span class="check">✓</span><span>只看最爱</span></li><li class="done"><span class="check">✓</span><span>收藏 / 取消收藏</span></li><li class="done"><span class="check">✓</span><span>最近穿着时间展示</span></li><li class="done"><span class="check">✓</span><span>分类占比统计</span></li><li class=""><span class="check"></span><span>列表视图 / 表格视图</span></li><li class=""><span class="check"></span><span>排序：最近添加、最近穿着、穿着次数、尺码</span></li><li class=""><span class="check"></span><span>按颜色、材质、尺码、品牌、标签筛选</span></li><li class=""><span class="check"></span><span>多条件组合筛选并保存为「我的视图」</span></li><li class=""><span class="check"></span><span>长期未穿（30 / 60 / 90 天）列表</span></li><li class=""><span class="check"></span><span>闲置衣物清单</span></li><li class=""><span class="check"></span><span>衣橱健康度报告：数量、颜色分布、尺码分布、闲置率</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-done" id="m-05" data-priority="p0" data-status="done" open>
+        <summary>
+          <span class="detail-icon">✨</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 05</span><span class="detail-title">每日穿搭推荐</span><span class="detail-sub">天气温度 · 场合 · 换一套</span></span>
+          <span class="badge-list"><span class="badge p0">P0</span><span class="badge done">✅ 核心可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:53%"></span></span><small>19 / 36 · 53%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">把天气、温度、场合、活动量变成一套能直接穿的搭配。</p>
+          
+          <div class="feature-groups">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>输入条件</h4><span>6 / 10</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>选择宝宝</span></li><li class="done"><span class="check">✓</span><span>日期</span></li><li class="done"><span class="check">✓</span><span>场合：居家 / 外出 / 睡觉 / 运动 / 聚会</span></li><li class="done"><span class="check">✓</span><span>天气：晴 / 多云 / 雨 / 雪</span></li><li class="done"><span class="check">✓</span><span>温度</span></li><li class="done"><span class="check">✓</span><span>自动定位 + 天气 API</span></li><li class=""><span class="check"></span><span>体感温度、风力、湿度、紫外线</span></li><li class=""><span class="check"></span><span>活动量：安静 / 一般 / 大动作</span></li><li class=""><span class="check"></span><span>特殊需求：打疫苗、拍照、幼儿园、午睡、出行天数</span></li><li class=""><span class="check"></span><span>可穿 / 不可穿单品锁定</span></li></ul>
+          </section>
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>推荐逻辑</h4><span>8 / 15</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>季节匹配</span></li><li class="done"><span class="check">✓</span><span>保暖度与温度匹配</span></li><li class="done"><span class="check">✓</span><span>场合匹配（居家 / 外出 / 睡觉 / 运动 / 聚会）</span></li><li class="done"><span class="check">✓</span><span>最爱优先</span></li><li class="done"><span class="check">✓</span><span>最近穿过的降权</span></li><li class="done"><span class="check">✓</span><span>从未穿过的轻微加权</span></li><li class="done"><span class="check">✓</span><span>排除待洗 / 已退役衣物</span></li><li class="done"><span class="check">✓</span><span>一件式（连衣裙 / 连体衣）兜底</span></li><li class=""><span class="check"></span><span>颜色搭配规则（同色系 / 对比色 / 中性色）</span></li><li class=""><span class="check"></span><span>风格一致性</span></li><li class=""><span class="check"></span><span>尺码合身度</span></li><li class=""><span class="check"></span><span>材质与敏感肌避雷</span></li><li class=""><span class="check"></span><span>根据反馈学习（太热 / 太冷 / 不喜欢）</span></li><li class=""><span class="check"></span><span>多套方案：省心版、拍照版、运动版</span></li><li class=""><span class="check"></span><span>出行多日打包建议</span></li></ul>
+          </section>
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>结果与交互</h4><span>5 / 11</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>整套搭配展示</span></li><li class="done"><span class="check">✓</span><span>推荐理由 / 穿搭提示</span></li><li class="done"><span class="check">✓</span><span>平均保暖度</span></li><li class="done"><span class="check">✓</span><span>换一套（避开当前单品）</span></li><li class="done"><span class="check">✓</span><span>就穿这套，写入穿搭记录</span></li><li class=""><span class="check"></span><span>替换单件 / 锁定单件</span></li><li class=""><span class="check"></span><span>调整厚薄</span></li><li class=""><span class="check"></span><span>收藏搭配模板</span></li><li class=""><span class="check"></span><span>缺失单品提示与补货建议</span></li><li class=""><span class="check"></span><span>分享给家人</span></li><li class=""><span class="check"></span><span>反馈按钮：喜欢 / 不喜欢 / 太热 / 太冷</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-partial" id="m-06" data-priority="p0 p1" data-status="partial">
+        <summary>
+          <span class="detail-icon">📅</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 06</span><span class="detail-title">穿搭记录与日历</span><span class="detail-sub">日历视图 · 穿着次数 · 闲置清单</span></span>
+          <span class="badge-list"><span class="badge p0">P0</span><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:38%"></span></span><small>6 / 16 · 38%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">今天穿了什么、穿了几次、哪套最常穿，日历里一眼看清。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>6 / 16</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>保存每日穿搭</span></li><li class="done"><span class="check">✓</span><span>按日期分组查看</span></li><li class="done"><span class="check">✓</span><span>显示天气、温度、场合、单品、备注</span></li><li class="done"><span class="check">✓</span><span>区分「小象推荐」与「手动记录」</span></li><li class="done"><span class="check">✓</span><span>删除记录（不影响衣物）</span></li><li class="done"><span class="check">✓</span><span>近 7 天 / 近 30 天 / 全部筛选</span></li><li class=""><span class="check"></span><span>月历视图：每天一套缩略图</span></li><li class=""><span class="check"></span><span>补录历史穿搭</span></li><li class=""><span class="check"></span><span>编辑已保存的穿搭</span></li><li class=""><span class="check"></span><span>穿搭照片打卡</span></li><li class=""><span class="check"></span><span>宝宝当天状态与心情</span></li><li class=""><span class="check"></span><span>家人评价 / 留言</span></li><li class=""><span class="check"></span><span>生成分享图（带日期、搭配、宝宝头像）</span></li><li class=""><span class="check"></span><span>穿着次数自动回写衣物</span></li><li class=""><span class="check"></span><span>闲置率、最爱搭配统计</span></li><li class=""><span class="check"></span><span>年度 / 季度穿搭报告</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-partial" id="m-07" data-priority="p1" data-status="partial">
+        <summary>
+          <span class="detail-icon">🫧</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 07</span><span class="detail-title">洗护与收纳</span><span class="detail-sub">待洗篮 · 洗护记录 · 收纳状态</span></span>
+          <span class="badge-list"><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:18%"></span></span><small>2 / 11 · 18%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">待洗、晾晒、收纳、换季，让衣服始终在正确的位置。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>2 / 11</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>待洗状态</span></li><li class="done"><span class="check">✓</span><span>首页待洗提醒</span></li><li class=""><span class="check"></span><span>一键送洗 / 洗好收回</span></li><li class=""><span class="check"></span><span>待洗篮清单</span></li><li class=""><span class="check"></span><span>洗护记录：洗涤方式、时间、次数</span></li><li class=""><span class="check"></span><span>晾晒中 / 已收纳状态</span></li><li class=""><span class="check"></span><span>换季收纳清单</span></li><li class=""><span class="check"></span><span>污渍、破损、修补记录</span></li><li class=""><span class="check"></span><span>干洗 / 送洗记录</span></li><li class=""><span class="check"></span><span>衣物寿命与淘汰建议</span></li><li class=""><span class="check"></span><span>洗衣提醒：待洗超过 N 天</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-partial" id="m-08" data-priority="p1" data-status="partial">
+        <summary>
+          <span class="detail-icon">📏</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 08</span><span class="detail-title">尺码与成长</span><span class="detail-sub">尺码建议 · 穿不下提醒 · 生长曲线</span></span>
+          <span class="badge-list"><span class="badge p1">P1</span><span class="badge partial">🟡 部分可用</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:50%"></span></span><small>6 / 12 · 50%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">身高体重 → 尺码建议 → 穿不下提醒 → 二宝传承。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>6 / 12</span></div>
+            <ul class="feature-list"><li class="done"><span class="check">✓</span><span>展示宝宝年龄</span></li><li class="done"><span class="check">✓</span><span>记录身高体重</span></li><li class="done"><span class="check">✓</span><span>衣物记录尺码</span></li><li class="done"><span class="check">✓</span><span>根据身高体重推荐尺码</span></li><li class="done"><span class="check">✓</span><span>尺码偏小提醒</span></li><li class=""><span class="check"></span><span>穿不下 / 该换码清单</span></li><li class="done"><span class="check">✓</span><span>成长趋势（基础）</span></li><li class=""><span class="check"></span><span>尺码换算表（身高 / 月龄 / 欧码 / 美码）</span></li><li class=""><span class="check"></span><span>鞋码记录与更新提醒</span></li><li class=""><span class="check"></span><span>二宝传承：从大宝衣橱一键复制到二宝</span></li><li class=""><span class="check"></span><span>转赠 / 二手 / 捐赠记录</span></li><li class=""><span class="check"></span><span>衣物传承链路：谁买的、谁穿过、去了哪里</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-todo" id="m-09" data-priority="p1" data-status="todo">
+        <summary>
+          <span class="detail-icon">🔔</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 09</span><span class="detail-title">提醒与通知</span><span class="detail-sub">天气提醒 · 待洗提醒 · 尺码提醒</span></span>
+          <span class="badge-list"><span class="badge p1">P1</span><span class="badge todo">⬜ 待开始</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:0%"></span></span><small>0 / 12 · 0%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">天气、换季、待洗、尺码、家人操作，该提醒时提醒。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>0 / 12</span></div>
+            <ul class="feature-list"><li class=""><span class="check"></span><span>每日早晨穿搭提醒</span></li><li class=""><span class="check"></span><span>降温 / 下雨 / 紫外线提醒</span></li><li class=""><span class="check"></span><span>换季整理提醒</span></li><li class=""><span class="check"></span><span>待洗 / 晾晒提醒</span></li><li class=""><span class="check"></span><span>长期未穿提醒</span></li><li class=""><span class="check"></span><span>尺码偏小提醒</span></li><li class=""><span class="check"></span><span>家庭成员操作通知</span></li><li class=""><span class="check"></span><span>站内通知中心</span></li><li class=""><span class="check"></span><span>邮件通知</span></li><li class=""><span class="check"></span><span>微信服务号 / 小程序订阅消息</span></li><li class=""><span class="check"></span><span>APP Push</span></li><li class=""><span class="check"></span><span>免打扰时段与频率设置</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-todo" id="m-10" data-priority="p2" data-status="todo">
+        <summary>
+          <span class="detail-icon">🤖</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 10</span><span class="detail-title">智能能力</span><span class="detail-sub">拍照识别 · 吊牌 OCR · 自然语言</span></span>
+          <span class="badge-list"><span class="badge p2">P2</span><span class="badge todo">⬜ 待开始</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:0%"></span></span><small>0 / 10 · 0%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">拍照识别、吊牌 OCR、自然语言录入，让录入更省力。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>0 / 10</span></div>
+            <ul class="feature-list"><li class=""><span class="check"></span><span>拍照识别衣物：分类、颜色、图案、材质</span></li><li class=""><span class="check"></span><span>吊牌 OCR</span></li><li class=""><span class="check"></span><span>自然语言录入：<code>录入一件 90cm 的蓝色薄外套</code></span></li><li class=""><span class="check"></span><span>自然语言查询：<code>今年春天还没穿过的 90 码上衣</code></span></li><li class=""><span class="check"></span><span>个性化搭配：根据历史反馈学习偏好</span></li><li class=""><span class="check"></span><span>自动生成换季清单</span></li><li class=""><span class="check"></span><span>自动生成购物缺口：缺一件薄外套、缺一双 23 码鞋</span></li><li class=""><span class="check"></span><span>衣橱报告：本月最常穿、最闲置、最百搭</span></li><li class=""><span class="check"></span><span>搭配灵感：同色系、同风格、同场合</span></li><li class=""><span class="check"></span><span>照片自动美化 / 背景统一</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-todo" id="m-11" data-priority="p1" data-status="todo">
+        <summary>
+          <span class="detail-icon">🔐</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 11</span><span class="detail-title">数据、设置与隐私</span><span class="detail-sub">数据导出 · 备份恢复 · 隐私权限</span></span>
+          <span class="badge-list"><span class="badge p1">P1</span><span class="badge todo">⬜ 待开始</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:0%"></span></span><small>0 / 13 · 0%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">温度体感、风格偏好、导出备份、隐私与权限，数据属于你。</p>
+          
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>0 / 13</span></div>
+            <ul class="feature-list"><li class=""><span class="check"></span><span>温度体感偏好（同一温度不同宝宝感受不同）</span></li><li class=""><span class="check"></span><span>风格偏好与材质黑名单</span></li><li class=""><span class="check"></span><span>默认场合、默认天气来源</span></li><li class=""><span class="check"></span><span>单位设置（cm / inch、kg / lb、℃ / ℉）</span></li><li class=""><span class="check"></span><span>语言与主题（浅色 / 深色）</span></li><li class=""><span class="check"></span><span>数据导出：JSON / CSV / PDF 衣橱册</span></li><li class=""><span class="check"></span><span>数据备份与恢复</span></li><li class=""><span class="check"></span><span>多端同步</span></li><li class=""><span class="check"></span><span>离线查看（PWA）</span></li><li class=""><span class="check"></span><span>隐私政策与用户协议</span></li><li class=""><span class="check"></span><span>数据删除与账号注销</span></li><li class=""><span class="check"></span><span>图片访问权限与签名 URL</span></li><li class=""><span class="check"></span><span>操作审计日志</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      <details class="module-detail status-todo" id="m-12" data-priority="p2" data-status="todo">
+        <summary>
+          <span class="detail-icon">📈</span>
+          <span class="detail-heading"><span class="detail-no">MODULE 12</span><span class="detail-title">运营与商业化</span><span class="detail-sub">订阅 · 二手 · 内容社区</span></span>
+          <span class="badge-list"><span class="badge p2">P2</span><span class="badge todo">⬜ 待开始</span></span>
+          <span class="detail-progress"><span class="bar"><span style="width:0%"></span></span><small>0 / 9 · 0%</small></span>
+          <span class="chevron"></span>
+        </summary>
+        <div class="detail-body">
+          <p class="detail-summary">订阅、二手、内容、管理后台；先把自用体验做好，再考虑商业化。</p>
+          <div class="module-note"><b>说明：</b>如果是自用项目，3.12 可以全部不做。先把「录入顺、推荐准、记录快」做好，比堆功能更重要。</div>
+          <div class="feature-groups single">
+          <section class="feature-group">
+            <div class="feature-group-head"><h4>功能点</h4><span>0 / 9</span></div>
+            <ul class="feature-list"><li class=""><span class="check"></span><span>多家庭订阅 / 高级功能</span></li><li class=""><span class="check"></span><span>家庭共享邀请裂变</span></li><li class=""><span class="check"></span><span>二手转赠 / 闲置交换</span></li><li class=""><span class="check"></span><span>品牌合作与尺码推荐</span></li><li class=""><span class="check"></span><span>内容社区：穿搭灵感、成长记录</span></li><li class=""><span class="check"></span><span>管理后台：用户、家庭、内容、举报</span></li><li class=""><span class="check"></span><span>数据看板：留存、活跃、推荐点击、记录率</span></li><li class=""><span class="check"></span><span>埋点与实验平台</span></li><li class=""><span class="check"></span><span>客服与反馈入口</span></li></ul>
+          </section></div>
+        </div>
+      </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap" class="section">
+    <div class="section-head">
+      <p class="eyebrow">05 · ROADMAP</p>
+      <h2>先闭环，再家庭化，最后变聪明</h2>
+      <p>不要一开始就做识别、社区和商业化。先把“录入顺、找得到、推荐敢穿、记录得下来”做到 90 分。</p>
+    </div>
+    <div class="roadmap-grid">
+      <article class="roadmap-card">
+        <span class="phase">NOW · MVP</span>
+        <h3>先跑通闭环</h3>
+        <p>一个人、一个宝宝、一台设备也能用</p>
+        <ol>
+          <li>宝宝档案（至少一个宝宝）</li>
+          <li>衣物录入：照片、分类、尺码、季节、保暖度、状态</li>
+          <li>衣橱搜索 / 筛选 / 收藏</li>
+          <li>手动输入天气 + 温度 + 场合，生成推荐</li>
+          <li>换一套、就穿这套</li>
+          <li>穿搭记录列表</li>
+          <li>待洗状态与首页统计</li>
+          <li>数据备份 / 导出（哪怕只是 JSON）</li>
+        </ol>
+      </article>
+      <article class="roadmap-card v1">
+        <span class="phase">NEXT · V1</span>
+        <h3>家庭可用</h3>
+        <p>多照护者、多设备、真实天气</p>
+        <ol>
+          <li>账号 + 家庭空间 + 成员邀请</li>
+          <li>天气 API 自动获取</li>
+          <li>穿搭日历视图</li>
+          <li>穿着次数、闲置清单</li>
+          <li>尺码提醒与换季清单</li>
+          <li>洗护流程：待洗 → 晾晒 → 收纳</li>
+          <li>提醒通知（站内 + 邮件 / 微信）</li>
+          <li>多图上传与图片管理</li>
+        </ol>
+      </article>
+      <article class="roadmap-card v2">
+        <span class="phase">LATER · V2</span>
+        <h3>更聪明、更长期</h3>
+        <p>降低录入成本，让推荐越用越准</p>
+        <ol>
+          <li>拍照识别 / 吊牌 OCR / 自然语言录入</li>
+          <li>个性化推荐与反馈学习</li>
+          <li>多套方案与出行打包</li>
+          <li>PWA / 离线 / Push</li>
+          <li>二宝传承与转赠</li>
+          <li>年度成长报告与分享</li>
+          <li>二手 / 社区 / 订阅等商业化探索</li>
+        </ol>
+      </article>
+    </div>
+    <div class="roadmap-note">推荐策略的节奏：先规则（可解释），再反馈（可学习），最后个性化（可预测）。跳过前两步直接做算法，通常会让结果更难解释。</div>
+  </section>
+
+  <section id="model" class="section">
+    <div class="section-head">
+      <p class="eyebrow">06 · DATA MODEL</p>
+      <h2>数据模型：把“家庭 → 宝宝 → 衣物 → 穿搭”串起来</h2>
+      <p>先把主实体和关系定清楚，后面的推荐、统计、协作都是在这张骨架上长出来的。</p>
+    </div>
+    <div class="model-grid">
+      <div class="model-group">
+        <h4>账号 / 家庭</h4>
+        <span class="entity">User</span><span class="entity primary">Family</span><span class="entity">FamilyMember</span><span class="entity">FamilyInvite</span><span class="entity">Session</span><span class="entity">Preference</span>
+      </div>
+      <div class="model-group">
+        <h4>宝宝</h4>
+        <span class="entity primary">Baby</span><span class="entity">SizeRecord</span>
+      </div>
+      <div class="model-group">
+        <h4>衣橱</h4>
+        <span class="entity primary">Garment</span><span class="entity">GarmentPhoto</span><span class="entity">Tag</span><span class="entity">GarmentTag</span>
+      </div>
+      <div class="model-group">
+        <h4>穿搭 / 记录</h4>
+        <span class="entity primary">Outfit</span><span class="entity">OutfitItem</span><span class="entity">WearLog</span><span class="entity">LaundryLog</span><span class="entity">Reminder</span>
+      </div>
+    </div>
+    <div class="model-flow">
+      <span>Family</span><span class="arrow">→</span><span>Baby</span><span class="arrow">→</span><span>Garment</span><span class="arrow">→</span><span>OutfitItem</span><span class="arrow">←</span><span>Outfit</span><span class="arrow">→</span><span>WearLog</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <p class="eyebrow">07 · NON-FUNCTIONAL</p>
+      <h2>体验底线，和功能一样重要</h2>
+      <p>功能决定能不能用，下面这些决定愿不愿意每天用。</p>
+    </div>
+    <div class="nonfunc-grid">
+      <article class="nonfunc-card"><div class="ni">📱</div><h4>移动优先</h4><p>单手完成拍照录入、今天穿这套。</p></article>
+      <article class="nonfunc-card"><div class="ni">⚡</div><h4>性能</h4><p>首屏 &lt; 2s，图片压缩 + 懒加载，列表分页。</p></article>
+      <article class="nonfunc-card"><div class="ni">🧩</div><h4>可用性</h4><p>空状态、错误提示、离线兜底、操作可撤销。</p></article>
+      <article class="nonfunc-card"><div class="ni">♿️</div><h4>可访问性</h4><p>键盘可操作、对比度达标、图片 alt、减少动效。</p></article>
+      <article class="nonfunc-card"><div class="ni">🔐</div><h4>安全</h4><p>密码哈希、会话安全、图片私有、越权校验。</p></article>
+      <article class="nonfunc-card"><div class="ni">📊</div><h4>可观测性</h4><p>结构化日志、健康检查、错误上报、核心指标。</p></article>
+      <article class="nonfunc-card"><div class="ni">🌐</div><h4>兼容性</h4><p>iOS Safari / Android Chrome / 微信内置浏览器。</p></article>
+      <article class="nonfunc-card"><div class="ni">💾</div><h4>成本与备份</h4><p>对象存储 + CDN，按家庭隔离，随手可备份。</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <p class="eyebrow">08 · DONE MEANS</p>
+      <h2>什么算“这个项目能用了”</h2>
+      <p>不是功能清单全部打勾，而是下面这 10 条都能在真实生活里成立。</p>
+    </div>
+    <div class="closing-grid">
+      <div class="card">
+        <div class="badge-list"><span class="badge done">MVP ACCEPTANCE</span></div>
+        <ul class="accept-list">
+          <li><span class="check"></span>2 分钟内录入一件衣服（含照片）</li>
+          <li><span class="check"></span>一个屏幕内找到任意一件衣服</li>
+          <li><span class="check"></span>10 秒内得到一套可穿的搭配</li>
+          <li><span class="check"></span>一键把搭配记入当天记录</li>
+          <li><span class="check"></span>知道哪些在待洗、哪些很久没穿</li>
+          <li><span class="check"></span>切换多个宝宝，各自衣物正确隔离</li>
+          <li><span class="check"></span>宝宝归档后衣物记录保留</li>
+          <li><span class="check"></span>上传 / 网络失败都有明确提示</li>
+          <li><span class="check"></span>手机端能完成录入、推荐、记录全流程</li>
+          <li><span class="check"></span>数据可备份 / 可导出，不锁死</li>
+        </ul>
+      </div>
+      <div class="scope-card">
+        <p class="eyebrow">SCOPE GUARD</p>
+        <h3>MVP 阶段明确不做</h3>
+        <p>砍掉这些，才能把核心体验做深。等主链路稳定后再逐项评估。</p>
+        <div class="scope-list">
+          <span>在线支付 / 下单</span><span>复杂社交 / 社区</span><span>品牌导购 / 广告</span><span>多租户 SaaS 计费</span><span>3D 建模 / 虚拟试穿</span><span>过度精细的推荐算法</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>衣橱小象 · ClosetEllie · 根据 <a href="FEATURES.md">docs/FEATURES.md</a> 生成</span>
+  <span>状态与进度会随着项目迭代更新</span>
+</footer>
+
+<script>
+(function(){
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".module-card"));
+  var details = Array.prototype.slice.call(document.querySelectorAll(".module-detail"));
+  var indexItems = Array.prototype.slice.call(document.querySelectorAll(".index-item"));
+  var countEl = document.getElementById("filterCount");
+  var activeFilter = "all";
+
+  function matches(el){
+    if(activeFilter === "all") return true;
+    var priorities = (el.getAttribute("data-priority") || "").split(/\s+/);
+    var status = el.getAttribute("data-status") || "";
+    if(activeFilter === "p0" || activeFilter === "p1" || activeFilter === "p2") return priorities.indexOf(activeFilter) !== -1;
+    return status === activeFilter;
+  }
+
+  function applyFilter(){
+    var shown = 0;
+    cards.forEach(function(card){
+      var ok = matches(card);
+      card.hidden = !ok;
+      if(ok) shown += 1;
+    });
+    details.forEach(function(detail){
+      var ok = matches(detail);
+      detail.hidden = !ok;
+      var item = indexItems.find(function(i){ return i.getAttribute("data-for") === detail.id; });
+      if(item) item.hidden = !ok;
+    });
+    countEl.textContent = shown + " 个模块";
+    filterButtons.forEach(function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-filter") === activeFilter);
+    });
+  }
+
+  filterButtons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      activeFilter = btn.getAttribute("data-filter");
+      applyFilter();
+    });
+  });
+
+  var expandBtn = document.querySelector("[data-expand]");
+  var collapseBtn = document.querySelector("[data-collapse]");
+  if(expandBtn) expandBtn.addEventListener("click", function(){
+    details.forEach(function(d){ if(!d.hidden) d.open = true; });
+  });
+  if(collapseBtn) collapseBtn.addEventListener("click", function(){
+    details.forEach(function(d){ d.open = false; });
+  });
+
+  indexItems.forEach(function(item){
+    item.addEventListener("click", function(event){
+      event.preventDefault();
+      var target = document.getElementById(item.getAttribute("data-for"));
+      if(!target) return;
+      target.open = true;
+      if(history.replaceState) history.replaceState(null, "", "#" + target.id);
+      // Wait one frame so the newly opened <details> has its final height.
+      window.requestAnimationFrame(function(){
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  });
+
+  var lastActiveId = null;
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".topnav a"));
+  var sections = ["map","loop","status","modules","roadmap","model"].map(function(id){ return document.getElementById(id); }).filter(Boolean);
+
+  function onScroll(){
+    var y = window.scrollY + 120;
+    var current = "map";
+    sections.forEach(function(section){
+      if(section.offsetTop <= y) current = section.id;
+    });
+    navLinks.forEach(function(link){
+      link.classList.toggle("active", link.getAttribute("href") === "#" + current);
+    });
+
+    var activeId = null;
+    var activeOffset = window.innerWidth < 1020 ? 210 : 150;
+    details.forEach(function(d){
+      if(!d.hidden && d.offsetTop - activeOffset <= window.scrollY) activeId = d.id;
+    });
+    indexItems.forEach(function(item){
+      item.classList.toggle("active", item.getAttribute("data-for") === activeId);
+    });
+    if(activeId && activeId !== lastActiveId){
+      lastActiveId = activeId;
+      var activeItem = indexItems.find(function(i){ return i.getAttribute("data-for") === activeId; });
+      var index = document.querySelector(".module-index");
+      if(activeItem && index && index.scrollWidth > index.clientWidth){
+        index.scrollTo({ left: activeItem.offsetLeft - (index.clientWidth - activeItem.clientWidth) / 2, behavior: "smooth" });
+      }
+    }
+  }
+
+  var ticking = false;
+  window.addEventListener("scroll", function(){
+    if(ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function(){ onScroll(); ticking = false; });
+  }, {passive:true});
+
+  applyFilter();
+  onScroll();
+})();
+</script>
+</body>
+</html>

@@ -179,3 +179,13 @@ export function ElephantLogo({ className = 'h-10 w-10' }: IconProps) {
     </svg>
   );
 }
+
+export function UsersIcon({ className = 'h-5 w-5' }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 19c.5-3 2.6-4.8 5.5-4.8s5 1.8 5.5 4.8" />
+      <path d="M16 5.2a3 3 0 0 1 0 5.6M17.2 14.5c1.8.6 3 2.1 3.3 4.5" />
+    </svg>
+  );
+}

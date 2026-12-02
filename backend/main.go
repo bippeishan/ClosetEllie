@@ -34,6 +34,13 @@ func main() {
 		slog.Error("migration failed", "error", err)
 		os.Exit(1)
 	}
+	st := store.New(pool)
+	if cfg.PlatformAdminEmail != "" {
+		if err := st.SetPlatformAdminByEmail(ctx, cfg.PlatformAdminEmail); err != nil {
+			slog.Error("platform admin bootstrap failed", "error", err)
+			os.Exit(1)
+		}
+	}
 	if err := os.MkdirAll(cfg.UploadDir, 0o755); err != nil {
 		slog.Error("create upload dir failed", "error", err)
 		os.Exit(1)
@@ -41,7 +48,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           api.NewServer(store.New(pool), cfg).Router(),
+		Handler:           api.NewServer(st, cfg).Router(),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,
 		WriteTimeout:      120 * time.Second,

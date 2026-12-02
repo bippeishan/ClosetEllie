@@ -1,6 +1,49 @@
 package models
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
+
+type User struct {
+	ID              string    `json:"id"`
+	Email           string    `json:"email"`
+	Name            string    `json:"name"`
+	Avatar          string    `json:"avatar"`
+	IsPlatformAdmin bool      `json:"isPlatformAdmin"`
+	CreatedAt       time.Time `json:"createdAt"`
+}
+
+type Family struct {
+	ID        string    `json:"id"`
+	Name      string    `json:"name"`
+	Role      string    `json:"role"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+type FamilyMember struct {
+	UserID   string    `json:"userId"`
+	Email    string    `json:"email"`
+	Name     string    `json:"name"`
+	Avatar   string    `json:"avatar"`
+	Role     string    `json:"role"`
+	JoinedAt time.Time `json:"joinedAt"`
+}
+
+type Invite struct {
+	ID        string    `json:"id"`
+	FamilyID  string    `json:"familyId"`
+	Code      string    `json:"code"`
+	Role      string    `json:"role"`
+	ExpiresAt time.Time `json:"expiresAt"`
+	MaxUses   int       `json:"maxUses"`
+	UsedCount int       `json:"usedCount"`
+}
+
+type AuthPayload struct {
+	User   User   `json:"user"`
+	Family Family `json:"family"`
+}
 
 type Baby struct {
 	ID           string    `json:"id"`
@@ -26,9 +69,43 @@ type BabyInput struct {
 	Notes    string   `json:"notes"`
 }
 
+type SizeReminder struct {
+	GarmentID string `json:"garmentId"`
+	Name      string `json:"name"`
+	Size      string `json:"size"`
+	Status    string `json:"status"`
+	Level     string `json:"level"`
+	Message   string `json:"message"`
+}
+
+type GrowthMeasurement struct {
+	ID         string   `json:"id"`
+	MeasuredOn string   `json:"measuredOn"`
+	HeightCm   float64  `json:"heightCm"`
+	WeightKg   *float64 `json:"weightKg"`
+}
+
+type GrowthMeasurementInput struct {
+	MeasuredOn string   `json:"measuredOn"`
+	HeightCm   float64  `json:"heightCm"`
+	WeightKg   *float64 `json:"weightKg"`
+}
+
+type SizeRecommendation struct {
+	Size     string   `json:"size"`
+	Range    string   `json:"range"`
+	Message  string   `json:"message"`
+	HeightCm *float64 `json:"heightCm"`
+}
+
+type GrowthResponse struct {
+	Measurements   []GrowthMeasurement `json:"measurements"`
+	Recommendation SizeRecommendation  `json:"recommendation"`
+}
+
 type Garment struct {
 	ID        string    `json:"id"`
-	BabyID    *string   `json:"babyId"`
+	BabyID    string    `json:"babyId"`
 	Name      string    `json:"name"`
 	Category  string    `json:"category"`
 	Color     string    `json:"color"`
@@ -47,24 +124,24 @@ type Garment struct {
 }
 
 type GarmentInput struct {
-	BabyID   *string `json:"babyId"`
-	Name     string  `json:"name"`
-	Category string  `json:"category"`
-	Color    string  `json:"color"`
-	Brand    string  `json:"brand"`
-	Size     string  `json:"size"`
-	Season   string  `json:"season"`
-	Material string  `json:"material"`
-	Warmth   int     `json:"warmth"`
-	Status   string  `json:"status"`
-	ImageURL string  `json:"imageUrl"`
-	Notes    string  `json:"notes"`
-	Favorite bool    `json:"favorite"`
+	BabyID   string `json:"babyId"`
+	Name     string `json:"name"`
+	Category string `json:"category"`
+	Color    string `json:"color"`
+	Brand    string `json:"brand"`
+	Size     string `json:"size"`
+	Season   string `json:"season"`
+	Material string `json:"material"`
+	Warmth   int    `json:"warmth"`
+	Status   string `json:"status"`
+	ImageURL string `json:"imageUrl"`
+	Notes    string `json:"notes"`
+	Favorite bool   `json:"favorite"`
 }
 
 type Outfit struct {
 	ID          string    `json:"id"`
-	BabyID      *string   `json:"babyId"`
+	BabyID      string    `json:"babyId"`
 	WornOn      string    `json:"wornOn"`
 	Title       string    `json:"title"`
 	Occasion    string    `json:"occasion"`
@@ -78,7 +155,7 @@ type Outfit struct {
 }
 
 type OutfitInput struct {
-	BabyID      *string  `json:"babyId"`
+	BabyID      string   `json:"babyId"`
 	WornOn      string   `json:"wornOn"`
 	Title       string   `json:"title"`
 	Occasion    string   `json:"occasion"`
@@ -113,4 +190,38 @@ type Stats struct {
 	Favorites  int             `json:"favorites"`
 	Outfits30d int             `json:"outfits30d"`
 	ByCategory []CategoryCount `json:"byCategory"`
+}
+
+type OperationLog struct {
+	ID         string          `json:"id"`
+	ActorID    string          `json:"actorId"`
+	ActorName  string          `json:"actorName"`
+	Action     string          `json:"action"`
+	TargetType string          `json:"targetType"`
+	TargetID   string          `json:"targetId"`
+	TargetName string          `json:"targetName"`
+	Detail     json.RawMessage `json:"detail"`
+	CreatedAt  time.Time       `json:"createdAt"`
+}
+
+type PlatformSettings struct {
+	SMTPHost               string    `json:"smtpHost"`
+	SMTPPort               int       `json:"smtpPort"`
+	SMTPUsername           string    `json:"smtpUsername"`
+	SMTPPasswordConfigured bool      `json:"smtpPasswordConfigured"`
+	SMTPPassword           string    `json:"-"`
+	SMTPSecure             bool      `json:"smtpSecure"`
+	FromEmail              string    `json:"fromEmail"`
+	FromName               string    `json:"fromName"`
+	UpdatedAt              time.Time `json:"updatedAt"`
+}
+
+type PlatformSettingsInput struct {
+	SMTPHost     string `json:"smtpHost"`
+	SMTPPort     int    `json:"smtpPort"`
+	SMTPUsername string `json:"smtpUsername"`
+	SMTPPassword string `json:"smtpPassword"`
+	SMTPSecure   bool   `json:"smtpSecure"`
+	FromEmail    string `json:"fromEmail"`
+	FromName     string `json:"fromName"`
 }

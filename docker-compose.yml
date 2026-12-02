@@ -43,6 +43,10 @@ services:
       UPLOAD_DIR: /data/uploads
       MAX_UPLOAD_MB: "8"
       ALLOWED_ORIGINS: "http://localhost:8131,http://127.0.0.1:8131"
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-720}
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8131}
       TZ: Asia/Shanghai
     volumes:
       - uploads:/data/uploads

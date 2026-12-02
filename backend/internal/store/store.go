@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/bippeishan/closetellie/backend/internal/models"
@@ -35,8 +37,94 @@ func scanBaby(row pgx.Row) (models.Baby, error) {
 	return b, err
 }
 
-func (s *Store) ListBabies(ctx context.Context) ([]models.Baby, error) {
-	rows, err := s.pool.Query(ctx, `SELECT `+babyColumns+` FROM babies b ORDER BY b.created_at ASC`)
+func (s *Store) ListSizeReminders(ctx context.Context, familyID, babyID string, height *float64) ([]models.SizeReminder, error) {
+	if height == nil {
+		return []models.SizeReminder{}, nil
+	}
+	rows, err := s.pool.Query(ctx, `
+		SELECT g.id::text, g.name, g.size, g.status
+		FROM garments g
+		JOIN babies b ON b.id = g.baby_id
+		WHERE g.family_id = $1 AND g.baby_id = $2::uuid AND b.archived_at IS NULL
+		  AND g.status <> 'retired' AND g.size <> ''
+		ORDER BY g.name`, familyID, babyID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	numericSize := regexp.MustCompile(`[0-9]+(?:\.[0-9]+)?`)
+	reminders := make([]models.SizeReminder, 0)
+	for rows.Next() {
+		var id, name, size, status string
+		if err := rows.Scan(&id, &name, &size, &status); err != nil {
+			return nil, err
+		}
+		matches := numericSize.FindAllString(size, -1)
+		if len(matches) == 0 {
+			continue
+		}
+		limit, err := strconv.ParseFloat(matches[len(matches)-1], 64)
+		if err != nil || limit < 40 || limit > 180 {
+			continue
+		}
+		level := ""
+		message := ""
+		if *height >= limit {
+			level = "tooSmall"
+			message = fmt.Sprintf("身高 %.1f cm，已达到 %s 码建议上限 %.0f cm", *height, size, limit)
+		} else if *height >= limit-3 {
+			level = "soon"
+			message = fmt.Sprintf("身高 %.1f cm，距离 %s 码建议上限 %.0f cm 只差 %.1f cm", *height, size, limit, limit-*height)
+		}
+		if level != "" {
+			reminders = append(reminders, models.SizeReminder{GarmentID: id, Name: name, Size: size, Status: status, Level: level, Message: message})
+		}
+	}
+	return reminders, rows.Err()
+}
+
+func (s *Store) ListGrowthMeasurements(ctx context.Context, familyID, babyID string) ([]models.GrowthMeasurement, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT id::text, to_char(measured_on, 'YYYY-MM-DD'), height_cm::float8, weight_kg::float8
+		FROM baby_growth_measurements
+		WHERE family_id = $1 AND baby_id = $2::uuid
+		ORDER BY measured_on DESC`, familyID, babyID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	measurements := make([]models.GrowthMeasurement, 0)
+	for rows.Next() {
+		var measurement models.GrowthMeasurement
+		if err := rows.Scan(&measurement.ID, &measurement.MeasuredOn, &measurement.HeightCm, &measurement.WeightKg); err != nil {
+			return nil, err
+		}
+		measurements = append(measurements, measurement)
+	}
+	return measurements, rows.Err()
+}
+
+func (s *Store) SaveGrowthMeasurement(ctx context.Context, familyID, babyID string, in models.GrowthMeasurementInput) (models.GrowthMeasurement, error) {
+	var measurement models.GrowthMeasurement
+	err := s.pool.QueryRow(ctx, `
+		INSERT INTO baby_growth_measurements (family_id, baby_id, measured_on, height_cm, weight_kg)
+		VALUES ($1::uuid, $2::uuid, $3::date, $4, $5)
+		ON CONFLICT (baby_id, measured_on) DO UPDATE SET height_cm = EXCLUDED.height_cm, weight_kg = EXCLUDED.weight_kg
+		RETURNING id::text, to_char(measured_on, 'YYYY-MM-DD'), height_cm::float8, weight_kg::float8`,
+		familyID, babyID, in.MeasuredOn, in.HeightCm, in.WeightKg,
+	).Scan(&measurement.ID, &measurement.MeasuredOn, &measurement.HeightCm, &measurement.WeightKg)
+	if err != nil {
+		return measurement, err
+	}
+	_, err = s.pool.Exec(ctx, `UPDATE babies SET height_cm = $3, weight_kg = COALESCE($4, weight_kg), updated_at = now() WHERE id = $2::uuid AND family_id = $1`, familyID, babyID, in.HeightCm, in.WeightKg)
+	return measurement, err
+}
+
+func (s *Store) ListBabies(ctx context.Context, familyID string) ([]models.Baby, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+babyColumns+` FROM babies b
+		WHERE b.family_id = $1 AND b.archived_at IS NULL
+		ORDER BY b.created_at ASC`, familyID)
 	if err != nil {
 		return nil, err
 	}
@@ -53,31 +141,32 @@ func (s *Store) ListBabies(ctx context.Context) ([]models.Baby, error) {
 	return babies, rows.Err()
 }
 
-func (s *Store) GetBaby(ctx context.Context, id string) (models.Baby, error) {
-	return scanBaby(s.pool.QueryRow(ctx, `SELECT `+babyColumns+` FROM babies b WHERE b.id = $1`, id))
+func (s *Store) GetBaby(ctx context.Context, familyID, id string) (models.Baby, error) {
+	return scanBaby(s.pool.QueryRow(ctx, `SELECT `+babyColumns+` FROM babies b
+		WHERE b.id = $2 AND b.family_id = $1 AND b.archived_at IS NULL`, familyID, id))
 }
 
-func (s *Store) CreateBaby(ctx context.Context, in models.BabyInput) (models.Baby, error) {
+func (s *Store) CreateBaby(ctx context.Context, familyID string, in models.BabyInput) (models.Baby, error) {
 	var id string
 	err := s.pool.QueryRow(ctx, `
-		INSERT INTO babies (name, birthday, gender, avatar, height_cm, weight_kg, notes)
-		VALUES ($1, $2::date, $3, $4, $5, $6, $7)
+		INSERT INTO babies (family_id, name, birthday, gender, avatar, height_cm, weight_kg, notes)
+		VALUES ($1::uuid, $2, $3::date, $4, $5, $6, $7, $8)
 		RETURNING id::text`,
-		in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.Notes,
+		familyID, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.Notes,
 	).Scan(&id)
 	if err != nil {
 		return models.Baby{}, err
 	}
-	return s.GetBaby(ctx, id)
+	return s.GetBaby(ctx, familyID, id)
 }
 
-func (s *Store) UpdateBaby(ctx context.Context, id string, in models.BabyInput) (models.Baby, error) {
+func (s *Store) UpdateBaby(ctx context.Context, familyID, id string, in models.BabyInput) (models.Baby, error) {
 	tag, err := s.pool.Exec(ctx, `
 		UPDATE babies SET
-			name = $2, birthday = $3::date, gender = $4, avatar = $5,
-			height_cm = $6, weight_kg = $7, notes = $8, updated_at = now()
-		WHERE id = $1`,
-		id, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.Notes,
+			name = $3, birthday = $4::date, gender = $5, avatar = $6,
+			height_cm = $7, weight_kg = $8, notes = $9, updated_at = now()
+		WHERE id = $2 AND family_id = $1 AND archived_at IS NULL`,
+		familyID, id, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.Notes,
 	)
 	if err != nil {
 		return models.Baby{}, err
@@ -85,11 +174,14 @@ func (s *Store) UpdateBaby(ctx context.Context, id string, in models.BabyInput) 
 	if tag.RowsAffected() == 0 {
 		return models.Baby{}, pgx.ErrNoRows
 	}
-	return s.GetBaby(ctx, id)
+	return s.GetBaby(ctx, familyID, id)
 }
 
-func (s *Store) DeleteBaby(ctx context.Context, id string) error {
-	tag, err := s.pool.Exec(ctx, `DELETE FROM babies WHERE id = $1`, id)
+// DeleteBaby archives a baby instead of deleting the row. Garments and outfits
+// keep their history, and the baby disappears from the picker.
+func (s *Store) DeleteBaby(ctx context.Context, familyID, id string) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE babies SET archived_at = now(), updated_at = now()
+		WHERE id = $2 AND family_id = $1 AND archived_at IS NULL`, familyID, id)
 	if err != nil {
 		return err
 	}
@@ -113,6 +205,7 @@ func scanGarment(row pgx.Row) (models.Garment, error) {
 }
 
 type GarmentFilter struct {
+	FamilyID string
 	BabyID   string
 	Category string
 	Season   string
@@ -122,8 +215,9 @@ type GarmentFilter struct {
 }
 
 func (s *Store) ListGarments(ctx context.Context, f GarmentFilter) ([]models.Garment, error) {
-	where := []string{"1 = 1"}
-	args := make([]any, 0, 6)
+	where := []string{"g.family_id = $1"}
+	args := make([]any, 0, 7)
+	args = append(args, f.FamilyID)
 
 	add := func(clause string, value any) {
 		args = append(args, value)
@@ -131,7 +225,7 @@ func (s *Store) ListGarments(ctx context.Context, f GarmentFilter) ([]models.Gar
 	}
 
 	if f.BabyID != "" {
-		add("(g.baby_id = $%d::uuid OR g.baby_id IS NULL)", f.BabyID)
+		add("g.baby_id = $%d::uuid", f.BabyID)
 	}
 	if f.Category != "" {
 		add("g.category = $%d", f.Category)
@@ -172,33 +266,37 @@ func (s *Store) ListGarments(ctx context.Context, f GarmentFilter) ([]models.Gar
 	return garments, rows.Err()
 }
 
-func (s *Store) GetGarment(ctx context.Context, id string) (models.Garment, error) {
-	return scanGarment(s.pool.QueryRow(ctx, `SELECT `+garmentColumns+` FROM garments g WHERE g.id = $1`, id))
+func (s *Store) GetGarment(ctx context.Context, familyID, id string) (models.Garment, error) {
+	return scanGarment(s.pool.QueryRow(ctx, `SELECT `+garmentColumns+` FROM garments g
+		WHERE g.id = $2 AND g.family_id = $1`, familyID, id))
 }
 
-func (s *Store) CreateGarment(ctx context.Context, in models.GarmentInput) (models.Garment, error) {
+func (s *Store) CreateGarment(ctx context.Context, familyID, createdBy string, in models.GarmentInput) (models.Garment, error) {
 	var id string
 	err := s.pool.QueryRow(ctx, `
-		INSERT INTO garments (baby_id, name, category, color, brand, size, season, material, warmth, status, image_url, notes, favorite)
-		VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+		INSERT INTO garments (
+			family_id, baby_id, name, category, color, brand, size, season,
+			material, warmth, status, image_url, notes, favorite, created_by
+		)
+		VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::uuid)
 		RETURNING id::text`,
-		in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season,
-		in.Material, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite,
+		familyID, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season,
+		in.Material, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite, createdBy,
 	).Scan(&id)
 	if err != nil {
 		return models.Garment{}, err
 	}
-	return s.GetGarment(ctx, id)
+	return s.GetGarment(ctx, familyID, id)
 }
 
-func (s *Store) UpdateGarment(ctx context.Context, id string, in models.GarmentInput) (models.Garment, error) {
+func (s *Store) UpdateGarment(ctx context.Context, familyID, id string, in models.GarmentInput) (models.Garment, error) {
 	tag, err := s.pool.Exec(ctx, `
 		UPDATE garments SET
-			baby_id = $2::uuid, name = $3, category = $4, color = $5, brand = $6, size = $7,
-			season = $8, material = $9, warmth = $10, status = $11, image_url = $12,
-			notes = $13, favorite = $14, updated_at = now()
-		WHERE id = $1`,
-		id, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season,
+			baby_id = $3::uuid, name = $4, category = $5, color = $6, brand = $7, size = $8,
+			season = $9, material = $10, warmth = $11, status = $12, image_url = $13,
+			notes = $14, favorite = $15, updated_at = now()
+		WHERE id = $2 AND family_id = $1`,
+		familyID, id, in.BabyID, in.Name, in.Category, in.Color, in.Brand, in.Size, in.Season,
 		in.Material, in.Warmth, in.Status, in.ImageURL, in.Notes, in.Favorite,
 	)
 	if err != nil {
@@ -207,11 +305,11 @@ func (s *Store) UpdateGarment(ctx context.Context, id string, in models.GarmentI
 	if tag.RowsAffected() == 0 {
 		return models.Garment{}, pgx.ErrNoRows
 	}
-	return s.GetGarment(ctx, id)
+	return s.GetGarment(ctx, familyID, id)
 }
 
-func (s *Store) DeleteGarment(ctx context.Context, id string) error {
-	tag, err := s.pool.Exec(ctx, `DELETE FROM garments WHERE id = $1`, id)
+func (s *Store) DeleteGarment(ctx context.Context, familyID, id string) error {
+	tag, err := s.pool.Exec(ctx, `DELETE FROM garments WHERE id = $2 AND family_id = $1`, familyID, id)
 	if err != nil {
 		return err
 	}
@@ -222,10 +320,11 @@ func (s *Store) DeleteGarment(ctx context.Context, id string) error {
 }
 
 type OutfitFilter struct {
-	BabyID string
-	From   string
-	To     string
-	Limit  int
+	FamilyID string
+	BabyID   string
+	From     string
+	To       string
+	Limit    int
 }
 
 const outfitColumns = `
@@ -241,14 +340,15 @@ func scanOutfit(row pgx.Row) (models.Outfit, error) {
 }
 
 func (s *Store) ListOutfits(ctx context.Context, f OutfitFilter) ([]models.Outfit, error) {
-	where := []string{"1 = 1"}
-	args := make([]any, 0, 4)
+	where := []string{"o.family_id = $1"}
+	args := make([]any, 0, 5)
+	args = append(args, f.FamilyID)
 	add := func(clause string, value any) {
 		args = append(args, value)
 		where = append(where, fmt.Sprintf(clause, len(args)))
 	}
 	if f.BabyID != "" {
-		add("(o.baby_id = $%d::uuid OR o.baby_id IS NULL)", f.BabyID)
+		add("o.baby_id = $%d::uuid", f.BabyID)
 	}
 	if f.From != "" {
 		add("o.worn_on >= $%d::date", f.From)
@@ -298,8 +398,9 @@ func (s *Store) ListOutfits(ctx context.Context, f OutfitFilter) ([]models.Outfi
 	return outfits, nil
 }
 
-func (s *Store) GetOutfit(ctx context.Context, id string) (models.Outfit, error) {
-	o, err := scanOutfit(s.pool.QueryRow(ctx, `SELECT `+outfitColumns+` FROM outfits o WHERE o.id = $1`, id))
+func (s *Store) GetOutfit(ctx context.Context, familyID, id string) (models.Outfit, error) {
+	o, err := scanOutfit(s.pool.QueryRow(ctx, `SELECT `+outfitColumns+` FROM outfits o
+		WHERE o.id = $2 AND o.family_id = $1`, familyID, id))
 	if err != nil {
 		return models.Outfit{}, err
 	}
@@ -338,7 +439,7 @@ func (s *Store) outfitItems(ctx context.Context, outfitIDs []string) (map[string
 	return result, rows.Err()
 }
 
-func (s *Store) CreateOutfit(ctx context.Context, in models.OutfitInput) (models.Outfit, error) {
+func (s *Store) CreateOutfit(ctx context.Context, familyID, createdBy string, in models.OutfitInput) (models.Outfit, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return models.Outfit{}, err
@@ -347,10 +448,10 @@ func (s *Store) CreateOutfit(ctx context.Context, in models.OutfitInput) (models
 
 	var id string
 	err = tx.QueryRow(ctx, `
-		INSERT INTO outfits (baby_id, worn_on, title, occasion, weather, temperature, notes, source)
-		VALUES ($1::uuid, $2::date, $3, $4, $5, $6, $7, $8)
+		INSERT INTO outfits (family_id, baby_id, worn_on, title, occasion, weather, temperature, notes, source, created_by)
+		VALUES ($1::uuid, $2::uuid, $3::date, $4, $5, $6, $7, $8, $9, $10::uuid)
 		RETURNING id::text`,
-		in.BabyID, in.WornOn, in.Title, in.Occasion, in.Weather, in.Temperature, in.Notes, in.Source,
+		familyID, in.BabyID, in.WornOn, in.Title, in.Occasion, in.Weather, in.Temperature, in.Notes, in.Source, createdBy,
 	).Scan(&id)
 	if err != nil {
 		return models.Outfit{}, err
@@ -370,11 +471,11 @@ func (s *Store) CreateOutfit(ctx context.Context, in models.OutfitInput) (models
 	if err := tx.Commit(ctx); err != nil {
 		return models.Outfit{}, err
 	}
-	return s.GetOutfit(ctx, id)
+	return s.GetOutfit(ctx, familyID, id)
 }
 
-func (s *Store) DeleteOutfit(ctx context.Context, id string) error {
-	tag, err := s.pool.Exec(ctx, `DELETE FROM outfits WHERE id = $1`, id)
+func (s *Store) DeleteOutfit(ctx context.Context, familyID, id string) error {
+	tag, err := s.pool.Exec(ctx, `DELETE FROM outfits WHERE id = $2 AND family_id = $1`, familyID, id)
 	if err != nil {
 		return err
 	}
@@ -384,7 +485,7 @@ func (s *Store) DeleteOutfit(ctx context.Context, id string) error {
 	return nil
 }
 
-func (s *Store) Stats(ctx context.Context, babyID string) (models.Stats, error) {
+func (s *Store) Stats(ctx context.Context, familyID, babyID string) (models.Stats, error) {
 	var stats models.Stats
 	err := s.pool.QueryRow(ctx, `
 		SELECT
@@ -393,7 +494,7 @@ func (s *Store) Stats(ctx context.Context, babyID string) (models.Stats, error) 
 			count(*) FILTER (WHERE status = 'laundry')::int,
 			count(*) FILTER (WHERE favorite)::int
 		FROM garments
-		WHERE $1 = '' OR baby_id = $1::uuid OR baby_id IS NULL`, babyID).
+		WHERE family_id = $1 AND ($2 = '' OR baby_id = $2::uuid)`, familyID, babyID).
 		Scan(&stats.Total, &stats.InCloset, &stats.Laundry, &stats.Favorites)
 	if err != nil {
 		return stats, err
@@ -401,7 +502,7 @@ func (s *Store) Stats(ctx context.Context, babyID string) (models.Stats, error) 
 
 	err = s.pool.QueryRow(ctx, `
 		SELECT count(*)::int FROM outfits
-		WHERE worn_on >= current_date - 30 AND ($1 = '' OR baby_id = $1::uuid OR baby_id IS NULL)`, babyID).
+		WHERE family_id = $1 AND worn_on >= current_date - 30 AND ($2 = '' OR baby_id = $2::uuid)`, familyID, babyID).
 		Scan(&stats.Outfits30d)
 	if err != nil {
 		return stats, err
@@ -409,8 +510,8 @@ func (s *Store) Stats(ctx context.Context, babyID string) (models.Stats, error) 
 
 	rows, err := s.pool.Query(ctx, `
 		SELECT category, count(*)::int FROM garments
-		WHERE $1 = '' OR baby_id = $1::uuid OR baby_id IS NULL
-		GROUP BY category ORDER BY count(*) DESC`, babyID)
+		WHERE family_id = $1 AND ($2 = '' OR baby_id = $2::uuid)
+		GROUP BY category ORDER BY count(*) DESC`, familyID, babyID)
 	if err != nil {
 		return stats, err
 	}

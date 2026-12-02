@@ -11,11 +11,15 @@ import (
 // ports used by docker-compose.yml and scripts/dev.sh so `make dev` works with
 // zero configuration.
 type Config struct {
-	Addr           string
-	DatabaseURL    string
-	UploadDir      string
-	MaxUploadMB    int64
-	AllowedOrigins []string
+	Addr               string
+	DatabaseURL        string
+	UploadDir          string
+	MaxUploadMB        int64
+	AllowedOrigins     []string
+	CookieSecure       bool
+	SessionTTLHours    int64
+	PlatformAdminEmail string
+	PublicAppURL       string
 }
 
 func Load() Config {
@@ -23,10 +27,14 @@ func Load() Config {
 	loadDotEnv("../.env")
 
 	cfg := Config{
-		Addr:        env("ADDR", ":8130"),
-		DatabaseURL: env("DATABASE_URL", "postgres://closetellie:closetellie@localhost:5443/closetellie?sslmode=disable"),
-		UploadDir:   env("UPLOAD_DIR", "./data/uploads"),
-		MaxUploadMB: envInt("MAX_UPLOAD_MB", 8),
+		Addr:               env("ADDR", ":8130"),
+		DatabaseURL:        env("DATABASE_URL", "postgres://closetellie:closetellie@localhost:5443/closetellie?sslmode=disable"),
+		UploadDir:          env("UPLOAD_DIR", "./data/uploads"),
+		MaxUploadMB:        envInt("MAX_UPLOAD_MB", 8),
+		CookieSecure:       envBool("COOKIE_SECURE", false),
+		SessionTTLHours:    envInt("SESSION_TTL_HOURS", 24*30),
+		PlatformAdminEmail: strings.ToLower(env("PLATFORM_ADMIN_EMAIL", "")),
+		PublicAppURL:       strings.TrimRight(env("PUBLIC_APP_URL", "http://localhost:5193"), "/"),
 	}
 	for _, origin := range strings.Split(env("ALLOWED_ORIGINS", "http://localhost:5193,http://127.0.0.1:5193"), ",") {
 		if origin = strings.TrimSpace(origin); origin != "" {
@@ -47,6 +55,15 @@ func envInt(key string, fallback int64) int64 {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
 		if n, err := strconv.ParseInt(v, 10, 64); err == nil {
 			return n
+		}
+	}
+	return fallback
+}
+
+func envBool(key string, fallback bool) bool {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		if b, err := strconv.ParseBool(v); err == nil {
+			return b
 		}
 	}
 	return fallback

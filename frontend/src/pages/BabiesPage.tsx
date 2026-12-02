@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../AppContext';
 import BabyForm from '../components/BabyForm';
 import EmptyState from '../components/EmptyState';
 import { EditIcon, PlusIcon, TrashIcon } from '../components/Icons';
 import PageHeader from '../components/PageHeader';
-import type { Baby } from '../types';
+import type { Baby, GrowthResponse, SizeReminder } from '../types';
 import { GENDER_LABEL } from '../types';
 import { ageText, cn, errorMessage } from '../utils';
 
@@ -27,13 +28,67 @@ export default function BabiesPage() {
   } = useApp();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Baby | null>(null);
+  const [reminders, setReminders] = useState<Record<string, SizeReminder[]>>({});
+  const [growth, setGrowth] = useState<Record<string, GrowthResponse>>({});
+  const [growthDraft, setGrowthDraft] = useState<Record<string, { measuredOn: string; heightCm: string; weightKg: string }>>({});
 
-  const openCreate = () => {
+  useEffect(() => {
+    let cancelled = false;
+    if (babies.length === 0) {
+      setReminders({});
+      setGrowth({});
+    }
+    void Promise.all(
+      babies.map(async (baby) => {
+        const [sizeReminders, growthResult] = await Promise.all([
+          api.babies.sizeReminders(baby.id),
+          api.babies.growth(baby.id),
+        ]);
+        return [baby.id, sizeReminders, growthResult] as const;
+      }),
+    ).then((results) => {
+      if (!cancelled) {
+        setReminders(Object.fromEntries(results.map(([id, sizeReminders]) => [id, sizeReminders])));
+        setGrowth(Object.fromEntries(results.map(([id, , growthResult]) => [id, growthResult])));
+      }
+    }).catch(() => {
+      if (!cancelled) {
+        setReminders({});
+        setGrowth({});
+      }
+    });
+    return () => { cancelled = true; };
+  }, [babies]);
+  const saveGrowth = async (baby: Baby) => {
+    const draft = growthDraft[baby.id];
+    if (!draft) return;
+    const heightCm = Number(draft.heightCm);
+    const weightKg = draft.weightKg.trim() ? Number(draft.weightKg) : null;
+    if (!Number.isFinite(heightCm) || heightCm <= 0 || heightCm > 200 || (weightKg !== null && (!Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 100))) {
+      notify('请填写正确的身高和体重', 'error');
+      return;
+    }
+    try {
+      await api.babies.saveGrowth(baby.id, { measuredOn: draft.measuredOn, heightCm, weightKg });
+      const [updatedGrowth, updatedReminders] = await Promise.all([
+        api.babies.growth(baby.id),
+        api.babies.sizeReminders(baby.id),
+      ]);
+      setGrowth((current) => ({ ...current, [baby.id]: updatedGrowth }));
+      setReminders((current) => ({ ...current, [baby.id]: updatedReminders }));
+      await refreshBabies();
+      notify(`${baby.name} 的成长记录已保存`);
+    } catch (requestError) {
+      notify(errorMessage(requestError), 'error');
+    }
+  };
+
+
     setEditing(null);
     setFormOpen(true);
   };
 
-  const openEdit = (baby: Baby) => {
+ = (baby: Baby) => {
     setEditing(baby);
     setFormOpen(true);
   };
@@ -41,7 +96,7 @@ export default function BabiesPage() {
   const removeBaby = async (baby: Baby) => {
     if (
       !window.confirm(
-        `确定要删除 ${baby.name} 的档案吗？${baby.garmentCount} 件衣服会变成「全家共用」，不会被删除。`,
+        `确定要归档 ${baby.name} 的档案吗？衣物和穿搭记录会保留，但 TA 会从宝宝切换中消失。`,
       )
     ) {
       return;
@@ -49,7 +104,7 @@ export default function BabiesPage() {
     try {
       await api.babies.remove(baby.id);
       await refreshBabies();
-      notify(`${baby.name} 的档案已经删除`);
+      notify(`${baby.name} 的档案已经归档`);
     } catch (requestError) {
       notify(errorMessage(requestError), 'error');
     }
@@ -70,7 +125,7 @@ export default function BabiesPage() {
       />
 
       <div className="animate-fade-up rounded-2xl border border-sky-200/70 bg-sky-100/60 px-4 py-3 text-[11.5px] leading-relaxed text-ink-500">
-        🐘 小提示：衣服可以只属于一位宝宝，也可以在录入时选择「全家共用」，二宝到来时不用重新整理一遍。
+        🐘 小提示：每件衣物必须归属一个宝宝。切换宝宝即可查看各自的衣橱，家庭成员都能看到全部宝宝。
       </div>
 
       {loadingBabies ? (
@@ -174,6 +229,89 @@ export default function BabiesPage() {
                   ))}
                 </div>
 
+                {growth[baby.id] && (
+                  <div className="relative mt-4 rounded-2xl border border-sky-200/70 bg-sky-100/45 px-3.5 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-[11px] font-semibold text-sky-900">📏 尺码建议</div>
+                        <p className="mt-1 text-[10.5px] leading-relaxed text-sky-900/65">
+                          {growth[baby.id].recommendation.message}
+                        </p>
+                      </div>
+                      {growth[baby.id].recommendation.size && (
+                        <span className="shrink-0 rounded-xl bg-white/75 px-2.5 py-1.5 text-sm font-semibold text-sky-900">
+                          {growth[baby.id].recommendation.size}码
+                        </span>
+                      )}
+                    </div>
+                    {growth[baby.id].measurements.length > 0 && (
+                      <div className="mt-3 flex items-end gap-1.5">
+                        {growth[baby.id].measurements.slice(0, 6).reverse().map((measurement) => {
+                          const maxHeight = Math.max(...growth[baby.id].measurements.map((item) => item.heightCm), 1);
+                          return (
+                            <div key={measurement.id} className="flex flex-1 flex-col items-center gap-1" title={`${measurement.measuredOn} · ${measurement.heightCm} cm`}>
+                              <div className="w-full rounded-t-md bg-sky-300/70" style={{ height: `${Math.max(10, (measurement.heightCm / maxHeight) * 42)}px` }} />
+                              <span className="text-[8px] text-ink-300">{measurement.heightCm}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <div className="mt-3 grid grid-cols-[1fr_1fr_1fr_auto] gap-1.5">
+                      <input
+                        type="date"
+                        className="field !px-2 !py-2 text-[10px]"
+                        value={growthDraft[baby.id]?.measuredOn ?? todayISO()}
+                        onChange={(event) => setGrowthDraft((current) => ({ ...current, [baby.id]: { measuredOn: event.target.value, heightCm: current[baby.id]?.heightCm ?? (baby.heightCm != null ? String(baby.heightCm) : ''), weightKg: current[baby.id]?.weightKg ?? (baby.weightKg != null ? String(baby.weightKg) : '') } }))}
+                      />
+                      <input
+                        type="number"
+                        className="field !px-2 !py-2 text-[10px]"
+                        placeholder="身高 cm"
+                        value={growthDraft[baby.id]?.heightCm ?? (baby.heightCm != null ? String(baby.heightCm) : '')}
+                        onChange={(event) => setGrowthDraft((current) => ({ ...current, [baby.id]: { measuredOn: current[baby.id]?.measuredOn ?? todayISO(), heightCm: event.target.value, weightKg: current[baby.id]?.weightKg ?? (baby.weightKg != null ? String(baby.weightKg) : '') } }))}
+                      />
+                      <input
+                        type="number"
+                        className="field !px-2 !py-2 text-[10px]"
+                        placeholder="体重 kg"
+                        value={growthDraft[baby.id]?.weightKg ?? (baby.weightKg != null ? String(baby.weightKg) : '')}
+                        onChange={(event) => setGrowthDraft((current) => ({ ...current, [baby.id]: { measuredOn: current[baby.id]?.measuredOn ?? todayISO(), heightCm: current[baby.id]?.heightCm ?? (baby.heightCm != null ? String(baby.heightCm) : ''), weightKg: event.target.value } }))}
+                      />
+                      <button type="button" className="btn-icon !h-9 !w-9 bg-white/70 text-sky-800" onClick={() => void saveGrowth(baby)} aria-label="保存成长记录" title="保存成长记录">＋</button>
+                    </div>
+                  </div>
+                )}
+                {reminders[baby.id]?.length > 0 && (
+                  <div className="relative mt-4 rounded-2xl border border-butter-300/70 bg-butter-100/60 px-3.5 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[11px] font-semibold text-amber-800">📏 尺码提醒</div>
+                        <p className="mt-1 text-[10.5px] leading-relaxed text-amber-900/65">
+                          {reminders[baby.id].filter((item) => item.level === 'tooSmall').length > 0
+                            ? `${reminders[baby.id].filter((item) => item.level === 'tooSmall').length} 件可能已经偏小`
+                            : `${reminders[baby.id].length} 件衣物快到尺码上限`}
+                        </p>
+                      </div>
+                      <Link
+                        to="/closet"
+                        className="shrink-0 rounded-full bg-white/75 px-2.5 py-1.5 text-[10px] font-medium text-amber-800 transition hover:bg-white"
+                      >
+                        查看衣物
+                      </Link>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {reminders[baby.id].slice(0, 3).map((item) => (
+                        <span key={item.garmentId} className="rounded-full bg-white/65 px-2 py-1 text-[9.5px] text-amber-900/70">
+                          {item.name} · {item.size}
+                        </span>
+                      ))}
+                      {reminders[baby.id].length > 3 && (
+                        <span className="px-1 py-1 text-[9.5px] text-amber-900/55">还有 {reminders[baby.id].length - 3} 件</span>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {baby.notes && (
                   <p className="relative mt-4 line-clamp-2 rounded-2xl bg-cream-50/70 px-3.5 py-2.5 text-[11px] leading-relaxed text-ink-500">
                     “{baby.notes}”

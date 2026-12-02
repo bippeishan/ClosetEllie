@@ -1,8 +1,12 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import { AppProvider } from './AppContext';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { AppProvider, useApp } from './AppContext';
 import Layout from './components/Layout';
+import { ElephantLogo } from './components/Icons';
+import AdminSettingsPage from './pages/AdminSettingsPage';
+import AuthPage from './pages/AuthPage';
 import BabiesPage from './pages/BabiesPage';
 import ClosetPage from './pages/ClosetPage';
+import FamilyPage from './pages/FamilyPage';
 import HomePage from './pages/HomePage';
 import OutfitsPage from './pages/OutfitsPage';
 
@@ -21,19 +25,42 @@ function NotFoundPage() {
   );
 }
 
+function AppContent() {
+  const { user, authLoading } = useApp();
+  const location = useLocation();
+  const resettingPassword = new URLSearchParams(location.search).has('reset');
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <ElephantLogo className="animate-floaty h-16 w-16" />
+        <p className="text-xs tracking-wide text-ink-300">正在打开衣橱…</p>
+      </div>
+    );
+  }
+
+  if (!user || resettingPassword) return <AuthPage />;
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="/closet" element={<ClosetPage />} />
+        <Route path="/outfits" element={<OutfitsPage />} />
+        <Route path="/babies" element={<BabiesPage />} />
+        <Route path="/family" element={<FamilyPage />} />
+        <Route path="/admin/settings" element={<AdminSettingsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AppProvider>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="/closet" element={<ClosetPage />} />
-            <Route path="/outfits" element={<OutfitsPage />} />
-            <Route path="/babies" element={<BabiesPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
+        <AppContent />
       </AppProvider>
     </BrowserRouter>
   );

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../AppContext';
 import BabyPicker from '../components/BabyPicker';
@@ -56,6 +57,11 @@ export default function ClosetPage() {
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    if (!babyId) {
+      setGarments([]);
+      setLoading(false);
+      return;
+    }
     try {
       const result = await api.garments.list({
         babyId,
@@ -151,7 +157,7 @@ export default function ClosetPage() {
               <HeartIcon className="h-4 w-4" filled={favoriteOnly} />
               只看最爱
             </button>
-            <button type="button" className="btn-primary" onClick={openCreate}>
+            <button type="button" className="btn-primary" onClick={openCreate} disabled={!selectedBabyId}>
               <PlusIcon className="h-4 w-4" />
               录入新衣
             </button>
@@ -251,15 +257,22 @@ export default function ClosetPage() {
         </div>
       ) : garments.length === 0 ? (
         <EmptyState
-          emoji={filtersActive ? '🔍' : '🧸'}
-          title={filtersActive ? '没有找到合适的衣服' : '衣橱还是空的'}
+          emoji={!selectedBabyId ? '👶' : filtersActive ? '🔍' : '🧸'}
+          title={!selectedBabyId ? '先添加一位宝宝' : filtersActive ? '没有找到合适的衣服' : '衣橱还是空的'}
           description={
-            filtersActive
-              ? '换个关键词，或者把筛选条件放宽一点点。'
-              : '从一件最常穿的小衣服开始，慢慢把衣橱填满。'
+            !selectedBabyId
+              ? '每件衣服都必须属于一个宝宝。先建立宝宝档案，再开始整理衣橱。'
+              : filtersActive
+                ? '换个关键词，或者把筛选条件放宽一点点。'
+                : '从一件最常穿的小衣服开始，慢慢把衣橱填满。'
           }
           action={
-            filtersActive ? (
+            !selectedBabyId ? (
+              <Link to="/babies" className="btn-primary">
+                <PlusIcon className="h-4 w-4" />
+                添加宝宝
+              </Link>
+            ) : filtersActive ? (
               <button type="button" className="btn-ghost" onClick={resetFilters}>
                 清空筛选
               </button>
