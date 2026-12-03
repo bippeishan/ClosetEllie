@@ -235,6 +235,13 @@ func badRequest(w http.ResponseWriter, message string) {
 }
 
 func validateBaby(in *models.BabyInput) error {
+	in.ProfileType = trim(in.ProfileType)
+	if in.ProfileType == "" {
+		in.ProfileType = "child"
+	}
+	if !isOneOf(in.ProfileType, []string{"adult", "child"}) {
+		return errors.New("衣橱成员类型不正确")
+	}
 	in.Name = trim(in.Name)
 	in.Gender = trim(in.Gender)
 	in.Avatar = trim(in.Avatar)
@@ -245,15 +252,19 @@ func validateBaby(in *models.BabyInput) error {
 	in.StylePreference = trim(in.StylePreference)
 	in.MaterialSensitivity = trim(in.MaterialSensitivity)
 	if in.Name == "" {
-		return errors.New("宝宝的名字不能为空")
+		return errors.New("衣橱成员名称不能为空")
 	}
 	if len([]rune(in.Name)) > 30 {
-		return errors.New("宝宝的名字太长啦")
+		return errors.New("衣橱成员名称太长啦")
 	}
 	if in.Gender == "" {
-		in.Gender = "girl"
+		if in.ProfileType == "adult" {
+			in.Gender = "other"
+		} else {
+			in.Gender = "girl"
+		}
 	}
-	if !isOneOf(in.Gender, []string{"girl", "boy", "other"}) {
+	if !isOneOf(in.Gender, []string{"girl", "boy", "female", "male", "other"}) {
 		return errors.New("性别选项不正确")
 	}
 	if in.Avatar == "" {
@@ -270,8 +281,8 @@ func validateBaby(in *models.BabyInput) error {
 			in.Birthday = &value
 		}
 	}
-	if in.HeightCm != nil && (*in.HeightCm <= 0 || *in.HeightCm > 200) {
-		return errors.New("身高需要填写 0 到 200 之间的数字")
+	if in.HeightCm != nil && (*in.HeightCm <= 0 || *in.HeightCm > 250) {
+		return errors.New("身高需要填写 0 到 250 之间的数字")
 	}
 	if in.HeadCircumferenceCm != nil && (*in.HeadCircumferenceCm <= 0 || *in.HeadCircumferenceCm > 100) {
 		return errors.New("头围需要填写 0 到 100 之间的数字")

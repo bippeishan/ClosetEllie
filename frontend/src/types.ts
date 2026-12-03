@@ -79,9 +79,10 @@ export interface PlatformSettingsInput {
 
 export interface Baby {
   id: string;
+  profileType: 'adult' | 'child';
   name: string;
   birthday: string | null;
-  gender: 'girl' | 'boy' | 'other';
+  gender: 'girl' | 'boy' | 'female' | 'male' | 'other';
   avatar: string;
   heightCm: number | null;
   weightKg: number | null;
@@ -154,9 +155,10 @@ export interface GrowthResponse {
 }
 
 export interface BabyInput {
+  profileType?: 'adult' | 'child';
   name: string;
   birthday: string;
-  gender: 'girl' | 'boy' | 'other';
+  gender: 'girl' | 'boy' | 'female' | 'male' | 'other';
   avatar: string;
   heightCm: number | null;
   weightKg: number | null;

@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page {{themeClass}}">
   <view class="section-title"><text>{{babyName}}的衣橱</text><button size="mini" bindtap="add">＋ 录入衣物</button></view>
   <input class="field" placeholder="搜索名称、颜色、尺码、品牌、材质" value="{{query}}" bindinput="search" />
   <view class="filter-row">

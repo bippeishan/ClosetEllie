@@ -92,6 +92,7 @@ type AuthPayload struct {
 
 type Baby struct {
 	ID                    string    `json:"id"`
+	ProfileType           string    `json:"profileType"`
 	Name                  string    `json:"name"`
 	Birthday              *string   `json:"birthday"`
 	Gender                string    `json:"gender"`
@@ -111,6 +112,7 @@ type Baby struct {
 }
 
 type BabyInput struct {
+	ProfileType           string   `json:"profileType"`
 	Name                  string   `json:"name"`
 	Birthday              *string  `json:"birthday"`
 	Gender                string   `json:"gender"`

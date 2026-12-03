@@ -5,7 +5,7 @@ type SizeRow = { height: string; age: string; eu: string; us: string };
 
 Page({
   data: {
-    babies: [] as Baby[], selected: false, selectedId: '', selectedBaby: null as Baby | null,
+    themeClass: 'theme-neutral', babies: [] as Baby[], selected: false, selectedId: '', selectedBaby: null as Baby | null,
     growth: { measurements: [], recommendation: { size: '', range: '', message: '' } } as Growth,
     reminders: [] as SizeReminder[], showSizeTable: false, showTransfer: false,
     sizeRows: [
@@ -20,7 +20,7 @@ Page({
     ] as SizeRow[], transferTargetId: '', transferTargetName: '', transferTargets: [] as Baby[], transferGarments: [] as Garment[], selectedTransferIds: [] as string[], transferAll: true,
   },
   onShow() { void this.load(); },
-  async load() { try { const babies = await api.babies(); const id = this.data.selectedId || getApp<IAppOption>().globalData.selectedBabyId || babies[0]?.id; if (!id) return; const selectedBaby = babies.find((baby) => baby.id === id) || babies[0]; getApp<IAppOption>().globalData.selectedBabyId = selectedBaby.id; this.setData({ babies, selected: true, selectedId: selectedBaby.id, selectedBaby, transferTargets: babies.filter((baby) => baby.id !== selectedBaby.id) }); const [growth, reminders] = await Promise.all([api.growth(id), api.sizeReminders(id)]); this.setData({ growth, reminders }); } catch (error) { wx.showToast({ title: error instanceof Error ? error.message : '加载失败', icon: 'none' }); } },
+  async load() { try { const babies = await api.babies(); const app = getApp<IAppOption>(); const id = this.data.selectedId || app.globalData.selectedBabyId || babies[0]?.id; if (!id) return; const selectedBaby = babies.find((baby) => baby.id === id) || babies[0]; app.globalData.selectedBabyId = selectedBaby.id; app.setProfileTheme(selectedBaby); this.setData({ babies, selected: true, selectedId: selectedBaby.id, selectedBaby, themeClass: app.globalData.themeClass, transferTargets: babies.filter((baby) => baby.id !== selectedBaby.id) }); const [growth, reminders] = await Promise.all([api.growth(id), api.sizeReminders(id)]); this.setData({ growth, reminders }); } catch (error) { wx.showToast({ title: error instanceof Error ? error.message : '加载失败', icon: 'none' }); } },
   select(event: WechatMiniprogram.Touch) { const id = event.currentTarget.dataset.id as string; this.setData({ selectedId: id }); getApp<IAppOption>().globalData.selectedBabyId = id; void this.load(); },
   add() { wx.navigateTo({ url: '/pages/baby-form/index' }); },
   edit(event: WechatMiniprogram.Touch) { const baby = this.data.babies.find((entry) => entry.id === event.currentTarget.dataset.id); if (!baby) return; this.setData({ selectedId: baby.id, selected: true }); wx.setStorageSync('editingBaby', baby); wx.navigateTo({ url: '/pages/baby-form/index' }); },
@@ -35,4 +35,4 @@ Page({
   toggleTransferAll() { const all = !this.data.transferAll; this.setData({ transferAll: all, selectedTransferIds: all ? this.data.transferGarments.map((garment) => garment.id) : [] }); },
   async transfer() { const targetId = this.data.transferTargetId; const selectedIds = this.data.transferAll ? this.data.transferGarments.map((garment) => garment.id) : this.data.selectedTransferIds; if (!targetId || !selectedIds.length) { wx.showToast({ title: '请选择要传承的衣物', icon: 'none' }); return; } const selected = this.data.transferGarments.filter((garment) => selectedIds.includes(garment.id)); wx.showModal({ title: '复制衣物到二宝？', content: `将复制 ${selected.length} 件衣物，原衣物不会改变。`, success: async (result) => { if (!result.confirm) return; wx.showLoading({ title: '正在复制' }); try { for (const garment of selected) { const { id, babyId, lastWornOn, createdAt, updatedAt, ...input } = garment; await api.createGarment({ ...input, babyId: targetId, status: 'in_closet', favorite: false }); } wx.hideLoading(); this.setData({ showTransfer: false }); wx.showToast({ title: `已复制 ${selected.length} 件` }); await this.load(); } catch (error) { wx.hideLoading(); wx.showToast({ title: error instanceof Error ? error.message : '复制失败', icon: 'none' }); } } }); },
 });
-interface IAppOption { globalData: { selectedBabyId: string } }
+interface IAppOption { globalData: { selectedBabyId: string; themeClass: string }; setProfileTheme(profile?: { gender?: string }): void }

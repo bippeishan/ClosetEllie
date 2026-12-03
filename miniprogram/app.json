@@ -24,7 +24,7 @@
     "borderStyle": "white",
     "list": [
       { "pagePath": "pages/home/index", "text": "今日" },
-      { "pagePath": "pages/babies/index", "text": "宝宝" },
+      { "pagePath": "pages/babies/index", "text": "成员" },
       { "pagePath": "pages/closet/index", "text": "衣橱" },
       { "pagePath": "pages/outfits/index", "text": "日记" }
     ]

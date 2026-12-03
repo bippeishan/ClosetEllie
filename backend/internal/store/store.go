@@ -26,7 +26,7 @@ func (s *Store) Ping(ctx context.Context) error {
 }
 
 const babyColumns = `
-	b.id::text, b.name, to_char(b.birthday, 'YYYY-MM-DD'), b.gender, b.avatar,
+	b.id::text, b.profile_type, b.name, to_char(b.birthday, 'YYYY-MM-DD'), b.gender, b.avatar,
 	b.height_cm::float8, b.weight_kg::float8, b.head_circumference_cm::float8,
 	b.shoe_size, b.clothing_size, b.temperature_preference, b.style_preference, b.material_sensitivity, b.notes,
 	(SELECT count(*) FROM garments g WHERE g.baby_id = b.id)::int,
@@ -34,7 +34,7 @@ const babyColumns = `
 
 func scanBaby(row pgx.Row) (models.Baby, error) {
 	var b models.Baby
-	err := row.Scan(&b.ID, &b.Name, &b.Birthday, &b.Gender, &b.Avatar, &b.HeightCm, &b.WeightKg, &b.HeadCircumferenceCm, &b.ShoeSize, &b.ClothingSize, &b.TemperaturePreference, &b.StylePreference, &b.MaterialSensitivity, &b.Notes, &b.GarmentCount, &b.CreatedAt, &b.UpdatedAt)
+	err := row.Scan(&b.ID, &b.ProfileType, &b.Name, &b.Birthday, &b.Gender, &b.Avatar, &b.HeightCm, &b.WeightKg, &b.HeadCircumferenceCm, &b.ShoeSize, &b.ClothingSize, &b.TemperaturePreference, &b.StylePreference, &b.MaterialSensitivity, &b.Notes, &b.GarmentCount, &b.CreatedAt, &b.UpdatedAt)
 	return b, err
 }
 
@@ -150,10 +150,10 @@ func (s *Store) GetBaby(ctx context.Context, familyID, id string) (models.Baby, 
 func (s *Store) CreateBaby(ctx context.Context, familyID string, in models.BabyInput) (models.Baby, error) {
 	var id string
 	err := s.pool.QueryRow(ctx, `
-		INSERT INTO babies (family_id, name, birthday, gender, avatar, height_cm, weight_kg, head_circumference_cm, shoe_size, clothing_size, temperature_preference, style_preference, material_sensitivity, notes)
-		VALUES ($1::uuid, $2, $3::date, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+		INSERT INTO babies (family_id, profile_type, name, birthday, gender, avatar, height_cm, weight_kg, head_circumference_cm, shoe_size, clothing_size, temperature_preference, style_preference, material_sensitivity, notes)
+		VALUES ($1::uuid, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
 		RETURNING id::text`,
-		familyID, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.HeadCircumferenceCm, in.ShoeSize, in.ClothingSize, in.TemperaturePreference, in.StylePreference, in.MaterialSensitivity, in.Notes,
+		familyID, in.ProfileType, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.HeadCircumferenceCm, in.ShoeSize, in.ClothingSize, in.TemperaturePreference, in.StylePreference, in.MaterialSensitivity, in.Notes,
 	).Scan(&id)
 	if err != nil {
 		return models.Baby{}, err
@@ -164,12 +164,12 @@ func (s *Store) CreateBaby(ctx context.Context, familyID string, in models.BabyI
 func (s *Store) UpdateBaby(ctx context.Context, familyID, id string, in models.BabyInput) (models.Baby, error) {
 	tag, err := s.pool.Exec(ctx, `
 		UPDATE babies SET
-			name = $3, birthday = $4::date, gender = $5, avatar = $6,
-			height_cm = $7, weight_kg = $8, head_circumference_cm = $9,
-			shoe_size = $10, clothing_size = $11, temperature_preference = $12,
-			style_preference = $13, material_sensitivity = $14, notes = $15, updated_at = now()
+			profile_type = $3, name = $4, birthday = $5::date, gender = $6, avatar = $7,
+			height_cm = $8, weight_kg = $9, head_circumference_cm = $10,
+			shoe_size = $11, clothing_size = $12, temperature_preference = $13,
+			style_preference = $14, material_sensitivity = $15, notes = $16, updated_at = now()
 		WHERE id = $2 AND family_id = $1 AND archived_at IS NULL`,
-		familyID, id, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.HeadCircumferenceCm, in.ShoeSize, in.ClothingSize, in.TemperaturePreference, in.StylePreference, in.MaterialSensitivity, in.Notes,
+		familyID, id, in.ProfileType, in.Name, in.Birthday, in.Gender, in.Avatar, in.HeightCm, in.WeightKg, in.HeadCircumferenceCm, in.ShoeSize, in.ClothingSize, in.TemperaturePreference, in.StylePreference, in.MaterialSensitivity, in.Notes,
 	)
 	if err != nil {
 		return models.Baby{}, err

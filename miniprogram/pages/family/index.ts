@@ -2,8 +2,8 @@ import { api, Family, FamilyMember, Invite, OperationLog } from '../../utils/req
 const roleLabel: Record<string, string> = { owner: '拥有者', editor: '编辑者', viewer: '只读' };
 const actionLabel: Record<string, string> = { 'baby.create': '添加宝宝', 'baby.update': '更新宝宝', 'garment.create': '录入衣物', 'garment.update': '修改衣物', 'garment.delete': '删除衣物', 'outfit.create': '记录穿搭', 'outfit.update': '修改穿搭', 'outfit.delete': '删除穿搭', 'invite.create': '生成邀请码', 'member.role': '修改成员角色', 'member.remove': '移除成员' };
 Page({
-  data: { family: null as Family | null, members: [] as FamilyMember[], invites: [] as Invite[], logs: [] as OperationLog[], actionLabel, inviteRole: 'editor', roles: ['editor', 'viewer'], roleLabels: ['编辑者', '只读'], loading: true },
-  onShow() { void this.load(); },
+  data: { themeClass: 'theme-neutral', family: null as Family | null, members: [] as FamilyMember[], invites: [] as Invite[], logs: [] as OperationLog[], actionLabel, inviteRole: 'editor', roles: ['editor', 'viewer'], roleLabels: ['编辑者', '只读'], loading: true },
+  onShow() { this.setData({ themeClass: getApp<IAppOption>().globalData.themeClass }); void this.load(); },
   async load() { try { const [familyData, logs] = await Promise.all([api.family(), api.familyLogs()]); this.setData({ ...familyData, logs, loading: false }); } catch (error) { this.setData({ loading: false }); wx.showToast({ title: error instanceof Error ? error.message : '家庭信息加载失败', icon: 'none' }); } },
   chooseRole(event: WechatMiniprogram.PickerChange) { this.setData({ inviteRole: this.data.roles[Number(event.detail.value)] }); },
   async invite() { try { const invite = await api.createInvite(this.data.inviteRole as 'editor' | 'viewer'); wx.setClipboardData({ data: invite.code, success: () => wx.showToast({ title: '邀请码已复制' }) }); await this.load(); } catch (error) { wx.showToast({ title: error instanceof Error ? error.message : '邀请创建失败', icon: 'none' }); } },
@@ -12,3 +12,4 @@ Page({
   copyInvite(event: WechatMiniprogram.Touch) { const invite = this.data.invites[Number(event.currentTarget.dataset.index)]; if (invite) wx.setClipboardData({ data: invite.code }); },
   logTitle(event: WechatMiniprogram.Touch) { const log = this.data.logs[Number(event.currentTarget.dataset.index)]; if (!log) return; const extra = log.detail?.role ? ` · ${roleLabel[String(log.detail.role)] || log.detail.role}` : ''; wx.showToast({ title: `${log.actorName}${actionLabel[log.action] ? `：${actionLabel[log.action]}` : `：${log.action}`}${log.targetName ? ` · ${log.targetName}` : ''}${extra}`, icon: 'none', duration: 2500 }); },
 });
+interface IAppOption { globalData: { themeClass: string } }

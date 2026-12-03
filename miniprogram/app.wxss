@@ -1,4 +1,14 @@
 page { background: #f8f5ef; color: #332f2a; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+.theme-male .primary { background: #397da5; }
+.theme-male .secondary, .theme-male .photo { color: #286687; background: #e2f0f7; }
+.theme-male .chip, .theme-male .field { border-color: #cfe2ec; }
+.theme-male .section-title, .theme-male .title { color: #245b7b; }
+.page.theme-male { min-height: 100vh; background: #eef6fa; }
+.theme-female .primary { background: #bd5960; }
+.theme-female .secondary, .theme-female .photo { color: #963f48; background: #fbe4e4; }
+.theme-female .chip, .theme-female .field { border-color: #efd0d0; }
+.theme-female .section-title, .theme-female .title { color: #963f48; }
+.page.theme-female { min-height: 100vh; background: #fff5f4; }
 .page { padding: 32rpx 28rpx 56rpx; }
 .top, .section-title, .item, .actions, .controls { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
 .top { margin: 12rpx 0 28rpx; }
@@ -21,6 +31,8 @@ page { background: #f8f5ef; color: #332f2a; font-family: -apple-system, BlinkMac
 .empty { padding: 80rpx 20rpx; color: #898177; text-align: center; }
 .section-title { margin: 12rpx 0 28rpx; font-size: 32rpx; font-weight: 650; }
 .baby, .garment { display: flex; align-items: center; gap: 22rpx; }
+.profile-badge { margin-left: 8rpx; padding: 4rpx 10rpx; border-radius: 999rpx; color: #8c5f4b; background: #f8eee7; font-size: 18rpx; font-weight: 400; }
+
 .avatar { font-size: 56rpx; }
 .login { padding-top: 180rpx; }
 .brand { margin-bottom: 10rpx; font-size: 56rpx; font-weight: 700; }

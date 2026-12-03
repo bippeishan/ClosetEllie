@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page {{themeClass}}">
   <view class="top"><view><view class="eyebrow">TODAY'S OUTFIT</view><view class="title">{{babyName}}的今日搭配</view></view><view class="top-actions"><picker range="{{babies}}" range-key="name" bindchange="selectBaby"><view class="picker">{{babyName || '选择宝宝'}}　⌄</view></picker><button size="mini" bindtap="openFamily">家庭</button><button size="mini" bindtap="openAccount">账户</button><button size="mini" bindtap="openReminders">提醒</button></view></view>
   <view class="controls">
     <picker range="{{occasions}}" bindchange="selectOccasion"><view class="chip">{{occasion}}　⌄</view></picker>

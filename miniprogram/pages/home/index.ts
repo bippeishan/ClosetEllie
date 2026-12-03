@@ -1,11 +1,11 @@
 import { api, Baby, Suggestion, WeatherLocation } from '../../utils/request';
 
 Page({
-  data: { babies: [] as Baby[], babyId: '', babyName: '', occasions: ['居家', '外出', '睡觉', '运动', '聚会'], occasion: '外出', weathers: ['晴', '多云', '雨', '雪'], weather: '晴', temperature: 22, weatherLocation: '', weatherDetails: null as { location: string; feelsLike: number; humidity: number; windSpeed: number; source: string } | null, cityQuery: '', cityResults: [] as WeatherLocation[], weatherLoading: false, suggestion: null as (Suggestion & { items: Array<Suggestion['items'][number] & { locked?: boolean }> }) | null, locked: [] as string[], message: '' },
+  data: { themeClass: 'theme-neutral', babies: [] as Baby[], babyId: '', babyName: '', occasions: ['居家', '外出', '睡觉', '运动', '聚会'], occasion: '外出', weathers: ['晴', '多云', '雨', '雪'], weather: '晴', temperature: 22, weatherLocation: '', weatherDetails: null as { location: string; feelsLike: number; humidity: number; windSpeed: number; source: string } | null, cityQuery: '', cityResults: [] as WeatherLocation[], weatherLoading: false, suggestion: null as (Suggestion & { items: Array<Suggestion['items'][number] & { locked?: boolean }> }) | null, locked: [] as string[], message: '' },
   onShow() { void this.loadBabies(); },
   async loadBabies() {
     if (!wx.getStorageSync('sessionToken')) { wx.redirectTo({ url: '/pages/login/index' }); return; }
-    try { const babies = await api.babies(); const selected = babies.find((baby) => baby.id === getApp<IAppOption>().globalData.selectedBabyId) || babies[0]; this.setData({ babies, babyId: selected?.id || '', babyName: selected?.name || '' }); if (selected) { getApp<IAppOption>().globalData.selectedBabyId = selected.id; await this.recommend(); } }
+    try { const babies = await api.babies(); const selected = babies.find((baby) => baby.id === getApp<IAppOption>().globalData.selectedBabyId) || babies[0]; if (selected) getApp<IAppOption>().setProfileTheme(selected); this.setData({ babies, babyId: selected?.id || '', babyName: selected?.name || '', themeClass: getApp<IAppOption>().globalData.themeClass }); if (selected) { getApp<IAppOption>().globalData.selectedBabyId = selected.id; await this.recommend(); } }
     catch (error) { this.setData({ message: error instanceof Error ? error.message : '加载失败' }); }
   },
   async recommend(exclude: string[] = []) {
@@ -16,7 +16,7 @@ Page({
   openFamily() { wx.navigateTo({ url: '/pages/family/index' }); },
   openAccount() { wx.navigateTo({ url: '/pages/account/index' }); },
   openReminders() { wx.navigateTo({ url: '/pages/reminders/index' }); },
-  selectBaby(event: WechatMiniprogram.PickerChange) { const baby = this.data.babies[Number(event.detail.value)]; getApp<IAppOption>().globalData.selectedBabyId = baby.id; this.setData({ babyId: baby.id, babyName: baby.name, locked: [] }); void this.recommend(); },
+  selectBaby(event: WechatMiniprogram.PickerChange) { const baby = this.data.babies[Number(event.detail.value)]; const app = getApp<IAppOption>(); app.globalData.selectedBabyId = baby.id; app.setProfileTheme(baby); this.setData({ babyId: baby.id, babyName: baby.name, themeClass: app.globalData.themeClass, locked: [] }); void this.recommend(); },
   selectOccasion(event: WechatMiniprogram.PickerChange) { this.setData({ occasion: this.data.occasions[Number(event.detail.value)] }); void this.recommend(); },
   selectWeather(event: WechatMiniprogram.PickerChange) { this.setData({ weather: this.data.weathers[Number(event.detail.value)] }, () => void this.recommend()); },
   locationWeather() { this.setData({ weatherLoading: true }); wx.getLocation({ type: 'wgs84', success: async (location) => { try { const result = await api.weather.current(location.latitude, location.longitude); this.setData({ weather: result.weather, temperature: result.temperature, weatherLocation: result.location, weatherDetails: result }, () => void this.recommend()); } catch (error) { wx.showToast({ title: error instanceof Error ? error.message : '天气获取失败', icon: 'none' }); } finally { this.setData({ weatherLoading: false }); } }, fail: () => { this.setData({ weatherLoading: false }); wx.showToast({ title: '无法获取定位，请搜索城市', icon: 'none' }); } }); },
@@ -44,4 +44,4 @@ Page({
   async save() { const suggestion = this.data.suggestion; if (!suggestion) return; try { await api.saveOutfit({ babyId: this.data.babyId, wornOn: new Date().toISOString().slice(0, 10), title: suggestion.title, occasion: this.data.occasion, weather: this.data.weather, temperature: this.data.temperature, notes: '', source: 'recommended', itemIds: suggestion.items.map((item) => item.id) }); wx.showToast({ title: '已记入穿搭日记' }); } catch (error) { wx.showToast({ title: error instanceof Error ? error.message : '保存失败', icon: 'none' }); } },
   feedback(event: WechatMiniprogram.Touch) { const value = event.currentTarget.dataset.value as string; if (value === '喜欢') this.setData({ locked: this.data.suggestion?.items.map((item) => item.id) || [] }); if (value === '太热') { this.setData({ temperature: Math.min(38, this.data.temperature + 2) }); void this.recommend(); } if (value === '太冷') { this.setData({ temperature: Math.max(-10, this.data.temperature - 2) }); void this.recommend(); } if (value === '不喜欢') this.refresh(); wx.showToast({ title: `收到：${value}`, icon: 'none' }); },
 });
-interface IAppOption { globalData: { selectedBabyId: string } }
+interface IAppOption { globalData: { selectedBabyId: string; themeClass: string }; setProfileTheme(profile?: { gender?: string }): void }

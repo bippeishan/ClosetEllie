@@ -1,7 +1,7 @@
 import { api, WardrobeCapacity, YuanbaoAccount, YuanbaoLedgerEntry } from '../../utils/request';
 Page({
-  data: { capacity: null as WardrobeCapacity | null, account: null as YuanbaoAccount | null, ledger: [] as YuanbaoLedgerEntry[], slots: '10', currentPassword: '', newPassword: '', confirmPassword: '', changingPassword: false, loading: true },
-  onShow() { void this.load(); },
+  data: { themeClass: 'theme-neutral', capacity: null as WardrobeCapacity | null, account: null as YuanbaoAccount | null, ledger: [] as YuanbaoLedgerEntry[], slots: '10', currentPassword: '', newPassword: '', confirmPassword: '', changingPassword: false, loading: true },
+  onShow() { this.setData({ themeClass: getApp<IAppOption>().globalData.themeClass }); void this.load(); },
   async load() { try { const [capacity, account, ledger] = await Promise.all([api.wardrobeCapacity(), api.yuanbao(), api.yuanbaoLedger()]); this.setData({ capacity, account, ledger, loading: false }); } catch (error) { this.setData({ loading: false }); wx.showToast({ title: error instanceof Error ? error.message : '账户信息加载失败', icon: 'none' }); } },
   input(event: WechatMiniprogram.Input) { this.setData({ slots: event.detail.value }); },
   passwordInput(event: WechatMiniprogram.Input) { this.setData({ [event.currentTarget.dataset.key]: event.detail.value }); },
@@ -9,4 +9,4 @@ Page({
  { try { await api.logout(); } catch { /* token cleanup should still happen */ } wx.removeStorageSync('sessionToken'); getApp<IAppOption>().globalData.selectedBabyId = ''; wx.reLaunch({ url: '/pages/login/index' }); },
   async expand() { const slots = Number(this.data.slots); const capacity = this.data.capacity; if (!capacity || !Number.isInteger(slots) || slots < 1 || slots > 1000) { wx.showToast({ title: '请输入 1 到 1000 的整数', icon: 'none' }); return; } const cost = Array.from({ length: slots }, (_, index) => Math.floor(capacity.purchasedSlots / 10) + Math.floor(index / 10) + 1).reduce((sum, price) => sum + price, 0); wx.showModal({ title: `扩容 ${slots} 格`, content: `预计消耗 ${cost} 个元宝，当前余额 ${this.data.account?.balance || 0}。`, success: async (result) => { if (!result.confirm) return; try { const response = await api.expandWardrobe(slots); const [account, ledger] = await Promise.all([api.yuanbao(), api.yuanbaoLedger()]); this.setData({ capacity: response.capacity, account, ledger }); wx.showToast({ title: `已扩容，消耗 ${response.cost} 元宝` }); } catch (error) { wx.showToast({ title: error instanceof Error ? error.message : '扩容失败', icon: 'none' }); } } }); },
 });
-interface IAppOption { globalData: { selectedBabyId: string } }
+interface IAppOption { globalData: { selectedBabyId: string; themeClass: string } }
