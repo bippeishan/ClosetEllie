@@ -507,6 +507,17 @@ func (s *Store) CreateOutfit(ctx context.Context, familyID, createdBy string, in
 	return s.GetOutfit(ctx, familyID, id)
 }
 
+func (s *Store) UpdateOutfit(ctx context.Context, familyID, id string, in models.OutfitUpdateInput) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE outfits SET worn_on = $3::date, title = $4, occasion = $5, weather = $6, temperature = $7, notes = $8, updated_at = now() WHERE family_id = $1 AND id = $2`, familyID, id, in.WornOn, in.Title, in.Occasion, in.Weather, in.Temperature, in.Notes)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+	return nil
+}
+
 func (s *Store) DeleteOutfit(ctx context.Context, familyID, id string) error {
 	tag, err := s.pool.Exec(ctx, `DELETE FROM outfits WHERE id = $2 AND family_id = $1`, familyID, id)
 	if err != nil {

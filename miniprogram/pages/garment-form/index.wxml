@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="section-title">{{editingId ? '编辑衣物' : '录入衣物'}}</view>
+  <view class="panel form">
+    <button class="photo" bindtap="chooseImage">{{form.imageUrl ? '更换照片' : '拍照 / 选择照片'}}</button>
+    <input class="field" placeholder="衣物名称" value="{{form.name}}" data-key="name" bindinput="update" />
+    <view class="form-row"><picker range="{{categories}}" data-key="category" bindchange="pick"><view class="field">分类：{{form.category}}　⌄</view></picker><picker range="{{seasons}}" data-key="season" bindchange="pick"><view class="field">季节：{{form.season}}　⌄</view></picker></view>
+    <view class="form-row"><input class="field" placeholder="颜色" value="{{form.color}}" data-key="color" bindinput="update"/><input class="field" placeholder="尺码" value="{{form.size}}" data-key="size" bindinput="update"/></view>
+    <view class="form-row"><input class="field" placeholder="品牌" value="{{form.brand}}" data-key="brand" bindinput="update"/><input class="field" placeholder="材质" value="{{form.material}}" data-key="material" bindinput="update"/></view>
+    <view class="form-row"><picker range="{{patterns}}" data-key="pattern" bindchange="pick"><view class="field">图案：{{form.pattern || '未指定'}}　⌄</view></picker><picker range="{{fits}}" data-key="fit" bindchange="pick"><view class="field">版型：{{form.fit || '未指定'}}　⌄</view></picker></view>
+    <view class="label">保暖度 {{form.warmth}} / 5</view><slider min="1" max="5" step="1" value="{{form.warmth}}" bindchange="warmth" activeColor="#b9785b" />
+    <picker range="{{['在衣橱', '待洗', '已退役']}}" bindchange="status"><view class="field">状态：{{form.status}}　⌄</view></picker>
+    <textarea class="field notes" placeholder="备注" value="{{form.notes}}" data-key="notes" bindinput="update" />
+    <button bindtap="toggleFavorite">{{form.favorite ? '♥ 已收藏' : '♡ 收藏'}}</button>
+  </view>
+  <button class="primary submit" bindtap="submit">保存衣物</button>
+</view>

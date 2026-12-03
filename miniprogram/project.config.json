@@ -1,0 +1,10 @@
+{
+  "description": "ClosetEllie 原生微信小程序",
+  "packOptions": { "ignore": [] },
+  "setting": { "urlCheck": true, "es6": true, "enhance": true, "postcss": true, "minified": true, "compileHotReLoad": true },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.8",
+  "appid": "touristappid",
+  "projectname": "closetellie-miniprogram",
+  "condition": {}
+}

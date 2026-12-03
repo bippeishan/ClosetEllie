@@ -47,6 +47,7 @@ func (s *Server) Router() http.Handler {
 	r.Post("/api/auth/password/forgot", s.requestPasswordReset)
 	r.Post("/api/auth/password/reset", s.resetPassword)
 	r.Post("/api/auth/logout", s.logout)
+	r.Post("/api/auth/password/change", s.changePassword)
 	r.Get("/api/auth/session", s.session)
 
 	r.Group(func(r chi.Router) {
@@ -90,6 +91,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/", s.listOutfits)
 			r.Post("/", s.createOutfit)
 			r.Get("/{id}", s.getOutfit)
+			r.Put("/{id}", s.updateOutfit)
 			r.Delete("/{id}", s.deleteOutfit)
 		})
 
@@ -101,6 +103,7 @@ func (s *Server) Router() http.Handler {
 		r.Post("/api/wardrobe/capacity/expand", s.expandWardrobe)
 		r.Get("/api/suggest", s.suggest)
 		r.Get("/api/stats", s.stats)
+		r.Post("/api/events", s.trackEvent)
 	})
 
 	r.Group(func(r chi.Router) {
@@ -108,6 +111,12 @@ func (s *Server) Router() http.Handler {
 		r.Use(s.requirePlatformAdmin)
 		r.Get("/api/admin/settings", s.getPlatformSettings)
 		r.Put("/api/admin/settings", s.updatePlatformSettings)
+		r.Get("/api/admin/overview", s.adminOverview)
+		r.Get("/api/admin/reports", s.adminReports)
+		r.Patch("/api/admin/reports/{id}", s.updateAdminReport)
+		r.Get("/api/admin/experiments", s.adminExperiments)
+		r.Post("/api/admin/experiments", s.createAdminExperiment)
+		r.Patch("/api/admin/experiments/{id}", s.updateAdminExperiment)
 	})
 
 	return r
@@ -136,6 +145,7 @@ func (s *Server) cors(next http.Handler) http.Handler {
 		w.Header().Set("Access-Control-Allow-Credentials", "true")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		w.Header().Set("Access-Control-Expose-Headers", "X-Session-Token")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return

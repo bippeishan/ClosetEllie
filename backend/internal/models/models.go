@@ -5,6 +5,51 @@ import (
 	"time"
 )
 
+type AdminOverview struct {
+	Users                   int `json:"users"`
+	Families                int `json:"families"`
+	Babies                  int `json:"babies"`
+	Garments                int `json:"garments"`
+	Outfits                 int `json:"outfits"`
+	OpenReports             int `json:"openReports"`
+	ActiveUsers30d          int `json:"activeUsers30d"`
+	RecommendationClicks30d int `json:"recommendationClicks30d"`
+	OutfitRecords30d        int `json:"outfitRecords30d"`
+}
+
+type AdminReport struct {
+	ID         string    `json:"id"`
+	TargetType string    `json:"targetType"`
+	TargetID   *string   `json:"targetId"`
+	Reason     string    `json:"reason"`
+	Status     string    `json:"status"`
+	CreatedAt  time.Time `json:"createdAt"`
+}
+type AdminReportUpdate struct {
+	Status string `json:"status"`
+}
+type Experiment struct {
+	ID          string          `json:"id"`
+	Name        string          `json:"name"`
+	Key         string          `json:"key"`
+	Description string          `json:"description"`
+	Status      string          `json:"status"`
+	Variants    json.RawMessage `json:"variants"`
+	CreatedAt   time.Time       `json:"createdAt"`
+	UpdatedAt   time.Time       `json:"updatedAt"`
+}
+type ExperimentInput struct {
+	Name        string          `json:"name"`
+	Key         string          `json:"key"`
+	Description string          `json:"description"`
+	Status      string          `json:"status"`
+	Variants    json.RawMessage `json:"variants"`
+}
+type AnalyticsEventInput struct {
+	EventName  string          `json:"eventName"`
+	Properties json.RawMessage `json:"properties"`
+}
+
 type User struct {
 	ID              string    `json:"id"`
 	Email           string    `json:"email"`
@@ -189,6 +234,15 @@ type OutfitInput struct {
 	Notes       string   `json:"notes"`
 	Source      string   `json:"source"`
 	ItemIDs     []string `json:"itemIds"`
+}
+
+type OutfitUpdateInput struct {
+	WornOn      string `json:"wornOn"`
+	Title       string `json:"title"`
+	Occasion    string `json:"occasion"`
+	Weather     string `json:"weather"`
+	Temperature int    `json:"temperature"`
+	Notes       string `json:"notes"`
 }
 
 type Suggestion struct {

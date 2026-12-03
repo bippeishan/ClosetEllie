@@ -40,6 +40,11 @@ type loginInput struct {
 	Password string `json:"password"`
 }
 
+type changePasswordInput struct {
+	CurrentPassword string `json:"currentPassword"`
+	NewPassword     string `json:"newPassword"`
+}
+
 type familyResponse struct {
 	Family  models.Family         `json:"family"`
 	Members []models.FamilyMember `json:"members"`
@@ -53,12 +58,22 @@ type roleInput struct {
 func (s *Server) requireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie(sessionCookieName)
-		if err != nil || strings.TrimSpace(cookie.Value) == "" {
+		token := ""
+		if err == nil {
+			token = cookie.Value
+		}
+		if token == "" {
+			authorization := strings.TrimSpace(r.Header.Get("Authorization"))
+			if strings.HasPrefix(strings.ToLower(authorization), "bearer ") {
+				token = strings.TrimSpace(authorization[7:])
+			}
+		}
+		if token == "" {
 			writeError(w, http.StatusUnauthorized, "请先登录")
 			return
 		}
 
-		user, err := s.store.GetUserBySession(r.Context(), hashToken(cookie.Value))
+		user, err := s.store.GetUserBySession(r.Context(), hashToken(token))
 		if err != nil {
 			writeError(w, http.StatusUnauthorized, "登录已过期，请重新登录")
 			return
@@ -73,7 +88,7 @@ func (s *Server) requireAuth(next http.Handler) http.Handler {
 		ctx := context.WithValue(r.Context(), ctxUser, user)
 		ctx = context.WithValue(ctx, ctxFamilyID, familyID)
 		ctx = context.WithValue(ctx, ctxRole, role)
-		ctx = context.WithValue(ctx, ctxToken, cookie.Value)
+		ctx = context.WithValue(ctx, ctxToken, token)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
@@ -263,9 +278,42 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, payload)
 }
 
+func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) {
+	var in changePasswordInput
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	if len(in.NewPassword) < 6 {
+		badRequest(w, "新密码至少需要 6 位")
+		return
+	}
+	user, passwordHash, err := s.store.GetUserByEmail(r.Context(), currentUser(r).Email)
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(in.CurrentPassword)); err != nil {
+		writeError(w, http.StatusUnauthorized, "当前密码不正确")
+		return
+	}
+	newHash, err := bcrypt.GenerateFromPassword([]byte(in.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	if err := s.store.ChangePassword(r.Context(), user.ID, string(newHash)); err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "密码已更新，请重新登录"})
+}
+
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
+	authorization := strings.TrimSpace(r.Header.Get("Authorization"))
 	if cookie, err := r.Cookie(sessionCookieName); err == nil && cookie.Value != "" {
 		_ = s.store.DeleteSession(r.Context(), hashToken(cookie.Value))
+	} else if strings.HasPrefix(strings.ToLower(authorization), "bearer ") {
+		_ = s.store.DeleteSession(r.Context(), hashToken(strings.TrimSpace(authorization[7:])))
 	}
 	s.clearSessionCookie(w)
 	w.WriteHeader(http.StatusNoContent)
@@ -320,6 +368,7 @@ func (s *Server) startSession(ctx context.Context, w http.ResponseWriter, user m
 	if err := s.store.CreateSession(ctx, hashToken(token), user.ID, expiresAt); err != nil {
 		return err
 	}
+	w.Header().Set("X-Session-Token", token)
 	s.setSessionCookie(w, token, expiresAt)
 	return nil
 }

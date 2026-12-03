@@ -233,6 +233,7 @@ export default function HomePage() {
         itemIds: suggestion.items.map((item) => item.id),
       });
       notify('今天这套已经记进穿搭日记啦');
+      void api.admin.trackEvent('outfit_recorded', { source: suggestion ? 'recommendation' : 'manual' }).catch(() => undefined);
       setVersion((current) => current + 1);
     } catch (requestError) {
       notify(errorMessage(requestError), 'error');
@@ -243,6 +244,7 @@ export default function HomePage() {
 
   const keepLockedItems = (next: Suggestion) => {
     if (!suggestion) return next;
+    void api.admin.trackEvent('recommendation_clicked', { action: 'refresh' }).catch(() => undefined);
     const locked = suggestion.items.filter((item) => lockedItems[item.id]);
     const merged = [...locked, ...next.items.filter((item) => !lockedItems[item.id] && !locked.some((entry) => entry.category === item.category))];
     return { ...next, items: merged };
@@ -277,6 +279,7 @@ export default function HomePage() {
       window.localStorage.setItem(key, JSON.stringify([...history.slice(-19), { value, at: new Date().toISOString() }]));
     }
     setFeedback(value);
+    void api.admin.trackEvent('recommendation_feedback', { value }).catch(() => undefined);
     if (value === '喜欢' && suggestion) {
       setLockedItems(Object.fromEntries(suggestion.items.map((item) => [item.id, true])));
     }

@@ -102,6 +102,21 @@ func (s *Store) ResetPassword(ctx context.Context, tokenHash, passwordHash strin
 	return tx.Commit(ctx)
 }
 
+func (s *Store) ChangePassword(ctx context.Context, userID, passwordHash string) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, userID, passwordHash); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM sessions WHERE user_id = $1`, userID); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
 func (s *Store) GetSMTPConfig(ctx context.Context) (models.PlatformSettings, error) {
 	return s.GetPlatformSettings(ctx)
 }

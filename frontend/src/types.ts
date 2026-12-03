@@ -52,6 +52,10 @@ export interface OperationLog {
   createdAt: string;
 }
 
+export interface AdminOverview { users: number; families: number; babies: number; garments: number; outfits: number; openReports: number; activeUsers30d: number; recommendationClicks30d: number; outfitRecords30d: number; }
+export interface AdminReport { id: string; targetType: string; targetId: string | null; reason: string; status: 'open' | 'reviewing' | 'resolved' | 'dismissed'; createdAt: string; }
+export interface Experiment { id: string; name: string; key: string; description: string; status: 'draft' | 'running' | 'paused' | 'completed'; variants: Array<{ key: string; weight: number }>; createdAt: string; updatedAt: string; }
+
 export interface PlatformSettings {
   smtpHost: string;
   smtpPort: number;

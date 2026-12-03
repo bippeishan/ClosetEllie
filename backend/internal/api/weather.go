@@ -22,14 +22,15 @@ type weatherCacheEntry struct {
 }
 
 type currentWeatherResponse struct {
-	Location    string `json:"location"`
-	Weather     string `json:"weather"`
-	Temperature int    `json:"temperature"`
-	FeelsLike   int    `json:"feelsLike"`
-	Humidity    int    `json:"humidity"`
-	WindSpeed   int    `json:"windSpeed"`
-	ObservedAt  string `json:"observedAt"`
-	Source      string `json:"source"`
+	Location    string  `json:"location"`
+	Weather     string  `json:"weather"`
+	Temperature int     `json:"temperature"`
+	FeelsLike   int     `json:"feelsLike"`
+	Humidity    int     `json:"humidity"`
+	WindSpeed   int     `json:"windSpeed"`
+	ObservedAt  string  `json:"observedAt"`
+	Source      string  `json:"source"`
+	UVIndex     float64 `json:"uvIndex"`
 }
 
 type weatherLocation struct {
@@ -55,6 +56,9 @@ type openMeteoResponse struct {
 		WeatherCode   int     `json:"weather_code"`
 		WindSpeed     float64 `json:"wind_speed_10m"`
 	} `json:"current"`
+	Daily struct {
+		UVIndexMax []float64 `json:"uv_index_max"`
+	} `json:"daily"`
 }
 
 func (s *Server) currentWeather(w http.ResponseWriter, r *http.Request) {
@@ -82,6 +86,7 @@ func (s *Server) currentWeather(w http.ResponseWriter, r *http.Request) {
 	query.Set("latitude", strconv.FormatFloat(latitude, 'f', 4, 64))
 	query.Set("longitude", strconv.FormatFloat(longitude, 'f', 4, 64))
 	query.Set("current", "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m")
+	query.Set("daily", "uv_index_max")
 	query.Set("temperature_unit", "celsius")
 	query.Set("wind_speed_unit", "kmh")
 	query.Set("timezone", "auto")
@@ -115,6 +120,9 @@ func (s *Server) currentWeather(w http.ResponseWriter, r *http.Request) {
 		WindSpeed:   int(math.Round(upstream.Current.WindSpeed)),
 		ObservedAt:  upstream.Current.Time,
 		Source:      "Open-Meteo",
+	}
+	if len(upstream.Daily.UVIndexMax) > 0 {
+		result.UVIndex = upstream.Daily.UVIndexMax[0]
 	}
 	s.weatherMu.Lock()
 	s.weatherCache[cacheKey] = weatherCacheEntry{data: result, expiresAt: now.Add(10 * time.Minute)}

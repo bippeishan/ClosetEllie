@@ -1,0 +1,10 @@
+{
+  "name": "closetellie-miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "devDependencies": {
+    "@types/wechat-miniprogram": "^3.4.8",
+    "typescript": "^5.4.0"
+  }
+}

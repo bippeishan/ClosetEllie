@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/home/index",
+    "pages/babies/index",
+    "pages/baby-form/index",
+    "pages/closet/index",
+    "pages/outfits/index",
+    "pages/family/index",
+    "pages/account/index",
+    "pages/reminders/index",
+    "pages/garment-form/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "衣橱小象",
+    "navigationBarBackgroundColor": "#faf7f0",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#faf7f0"
+  },
+  "tabBar": {
+    "color": "#81796f",
+    "selectedColor": "#bb785b",
+    "backgroundColor": "#fffdf9",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "今日" },
+      { "pagePath": "pages/babies/index", "text": "宝宝" },
+      { "pagePath": "pages/closet/index", "text": "衣橱" },
+      { "pagePath": "pages/outfits/index", "text": "日记" }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取当前位置天气并生成穿搭建议"
+    }
+  },
+
+  "sitemapLocation": "sitemap.json"
+}

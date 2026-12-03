@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="section-title"><text>{{babyName}}的衣橱</text><button size="mini" bindtap="add">＋ 录入衣物</button></view>
+  <input class="field" placeholder="搜索名称、颜色、尺码、品牌、材质" value="{{query}}" bindinput="search" />
+  <view class="filter-row">
+    <picker range="{{categories}}" bindchange="selectCategory"><view class="chip">分类：{{category}}　⌄</view></picker>
+    <picker range="{{statusLabels}}" bindchange="selectStatus"><view class="chip">状态：{{status === '全部' ? '全部' : status === 'in_closet' ? '在衣橱' : status === 'laundry' ? '待洗' : '已退役'}}　⌄</view></picker>
+    <picker range="{{sortLabels}}" bindchange="selectSort"><view class="chip">排序：{{sortLabels[sortKey === 'created' ? 0 : sortKey === 'worn' ? 1 : sortKey === 'count' ? 2 : 3]}}　⌄</view></picker>
+    <button size="mini" class="{{favoriteOnly ? 'filter-active' : ''}}" bindtap="toggleFavorites">♥ 收藏</button>
+    <button size="mini" class="{{idleOnly ? 'filter-active' : ''}}" bindtap="toggleIdle">{{idleOnly ? '闲置中' : '闲置清单'}}</button>
+    <button size="mini" bindtap="toggleFilters">{{filterOpen ? '收起筛选' : '更多筛选'}}</button>
+  </view>
+  <view wx:if="{{idleOnly}}" class="idle-bar"><text>长期未穿：{{idleDays}} 天以上（从未穿过的衣物也会列出）</text><picker range="{{idleOptions}}" bindchange="selectIdleDays"><view class="chip">{{idleDays}} 天　⌄</view></picker></view>
+  <view wx:if="{{filterOpen}}" class="panel advanced-filters">
+    <view class="filter-label">多条件筛选</view>
+    <input class="filter-input" data-key="colorFilter" placeholder="颜色" value="{{colorFilter}}" bindinput="filterInput" />
+    <input class="filter-input" data-key="materialFilter" placeholder="材质" value="{{materialFilter}}" bindinput="filterInput" />
+    <input class="filter-input" data-key="sizeFilter" placeholder="尺码" value="{{sizeFilter}}" bindinput="filterInput" />
+    <input class="filter-input" data-key="brandFilter" placeholder="品牌" value="{{brandFilter}}" bindinput="filterInput" />
+    <input class="filter-input" data-key="tagFilter" placeholder="标签、图案、版型或备注" value="{{tagFilter}}" bindinput="filterInput" />
+  </view>
+  <view class="result-meta">共 {{garments.length}} 件{{idleOnly ? '闲置衣物' : '衣物'}}</view>
+  <view wx:for="{{garments}}" wx:key="id" class="panel garment" bindtap="open" data-id="{{item.id}}">
+    <image wx:if="{{item.imageUrl}}" class="thumb" src="{{item.fullImageUrl}}" mode="aspectFill" />
+    <view class="item-main"><view class="title">{{item.name}} {{item.favorite ? '♥' : ''}}</view><view class="muted">{{item.category}} · {{item.color}} · {{item.size}}</view><view class="tags">{{item.season}} · {{item.pattern || '未指定'}} · {{item.fit || '未指定'}} · {{item.status === 'laundry' ? '待洗' : item.status === 'retired' ? '已退役' : '在衣橱'}}</view><view wx:if="{{item.idleDays !== null}}" class="last-worn">{{item.idleDays === 0 ? '最近穿过' : '已 {{item.idleDays}} 天未穿'}}</view><view wx:if="{{item.idleDays === null}}" class="last-worn">从未穿过</view></view>
+  </view>
+  <view wx:if="{{!garments.length}}" class="empty">衣橱还没有符合条件的衣物</view>
+  <view wx:if="{{selected}}" class="modal-mask" catchtap="close"><view class="modal" catchtap="noop"><view class="section-title">衣物详情 <text bindtap="close">×</text></view><image wx:if="{{selected.imageUrl}}" class="detail-image" src="{{selected.fullImageUrl}}" mode="aspectFill" /><view class="title">{{selected.name}} {{selected.favorite ? '♥' : ''}}</view><view class="detail-grid"><text>分类：{{selected.category}}</text><text>颜色：{{selected.color || '未填写'}}</text><text>尺码：{{selected.size || '未填写'}}</text><text>品牌：{{selected.brand || '未填写'}}</text><text>材质：{{selected.material || '未填写'}}</text><text>季节：{{selected.season}}</text><text>图案：{{selected.pattern || '未指定'}}</text><text>版型：{{selected.fit || '未指定'}}</text><text>保暖度：{{selected.warmth}} / 5</text><text>穿着状态：{{selected.idleDays === null ? '从未穿过' : '已 ' + selected.idleDays + ' 天未穿'}}</text></view><view wx:if="{{selected.notes}}" class="muted">备注：{{selected.notes}}</view><view class="actions"><button size="mini" data-id="{{selected.id}}" data-patch="favorite" bindtap="patch">{{selected.favorite ? '取消收藏' : '收藏'}}</button><button size="mini" data-id="{{selected.id}}" data-patch="laundry" bindtap="patch">标记待洗</button><button size="mini" data-id="{{selected.id}}" data-patch="in_closet" bindtap="patch">回到衣橱</button><button size="mini" data-id="{{selected.id}}" data-patch="retired" bindtap="patch">退役</button><button size="mini" bindtap="edit" data-id="{{selected.id}}">编辑</button><button size="mini" class="danger" bindtap="remove">删除</button></view></view></view>
+</view>

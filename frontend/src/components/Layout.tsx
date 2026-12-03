@@ -22,6 +22,7 @@ const NAV_ITEMS: Array<{
   { to: '/outfits', label: '穿搭记录', hint: 'Diary', icon: CalendarIcon },
   { to: '/babies', label: '宝宝档案', hint: 'Little ones', icon: BabyFaceIcon },
   { to: '/family', label: '家庭', hint: 'Family', icon: UsersIcon },
+  { to: '/admin/console', label: '运营后台', hint: 'Console', icon: UsersIcon, adminOnly: true },
   { to: '/admin/settings', label: '平台设置', hint: 'Admin', icon: UsersIcon, adminOnly: true },
 ];
 

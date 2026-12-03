@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="section-title">衣橱容量与元宝 <button size="mini" bindtap="logout">退出登录</button></view>
+  <view wx:if="{{capacity}}" class="panel">
+    <view class="metric"><text>已使用</text><text>{{capacity.usedSlots}} / {{capacity.totalSlots}} 格</text></view>
+    <view class="progress"><view class="progress-fill" style="width: {{capacity.totalSlots ? capacity.usedSlots / capacity.totalSlots * 100 : 0}}%;"/></view>
+    <view class="metric"><text>剩余容量</text><text>{{capacity.freeSlots}} 格</text></view>
+    <view class="metric"><text>扩容获得</text><text>{{capacity.purchasedSlots}} 格</text></view>
+  </view>
+  <view wx:if="{{account}}" class="panel balance">
+    <view class="muted">元宝余额</view><view class="balance-value">{{account.balance}} <text>元宝</text></view>
+    <view class="expand-row"><input class="field" type="number" value="{{slots}}" bindinput="input"/><text>扩容格数</text><button class="primary" bindtap="expand">确认扩容</button></view>
+    <view class="muted">每格当前 {{capacity.nextSlotPrice}} 元宝起，阶梯计价</view>
+  </view>
+  <view class="panel">
+    <view class="title">修改密码</view>
+    <input class="field" password placeholder="当前密码" value="{{currentPassword}}" data-key="currentPassword" bindinput="passwordInput"/>
+    <input class="field" password placeholder="新密码（至少 6 位）" value="{{newPassword}}" data-key="newPassword" bindinput="passwordInput"/>
+    <input class="field" password placeholder="再次输入新密码" value="{{confirmPassword}}" data-key="confirmPassword" bindinput="passwordInput"/>
+    <button class="primary" loading="{{changingPassword}}" bindtap="changePassword">更新密码</button>
+  </view>
+  <view class="panel"><view class="title">元宝账本</view>
+    <view wx:for="{{ledger}}" wx:key="id" class="ledger-row"><view><view>{{item.description}}</view><view class="muted">{{item.createdAt}}</view></view><view class="{{item.direction === 'spend' ? 'spent' : 'earned'}}">{{item.direction === 'spend' ? '-' : '+'}}{{item.amount}}<view class="muted">余额 {{item.balanceAfter}}</view></view></view>
+    <view wx:if="{{!ledger.length}}" class="empty">暂无账本记录</view>
+  </view>
+</view>

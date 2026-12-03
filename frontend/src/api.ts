@@ -1,4 +1,7 @@
 import type {
+  AdminOverview,
+  AdminReport,
+  Experiment,
   AuthPayload,
   Baby,
   BabyInput,
@@ -83,6 +86,13 @@ export const api = {
       }),
   },
   admin: {
+    trackEvent: (eventName: string, properties: Record<string, unknown> = {}) => request<void>('/api/events', { method: 'POST', body: JSON.stringify({ eventName, properties }) }),
+    getOverview: () => request<AdminOverview>('/api/admin/overview'),
+    getReports: () => request<AdminReport[]>('/api/admin/reports'),
+    updateReport: (id: string, status: AdminReport['status']) => request<void>(`/api/admin/reports/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    getExperiments: () => request<Experiment[]>('/api/admin/experiments'),
+    createExperiment: (input: Pick<Experiment, 'name' | 'key' | 'description'>) => request<Experiment>('/api/admin/experiments', { method: 'POST', body: JSON.stringify({ ...input, status: 'draft' }) }),
+    updateExperiment: (item: Experiment) => request<void>(`/api/admin/experiments/${item.id}`, { method: 'PATCH', body: JSON.stringify(item) }),
     getSettings: () => request<PlatformSettings>('/api/admin/settings'),
     updateSettings: (input: PlatformSettingsInput) =>
       request<PlatformSettings>('/api/admin/settings', {

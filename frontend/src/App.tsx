@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './AppContext';
 import Layout from './components/Layout';
 import { ElephantLogo } from './components/Icons';
 import AdminSettingsPage from './pages/AdminSettingsPage';
+import AdminConsolePage from './pages/AdminConsolePage';
 import AuthPage from './pages/AuthPage';
 import BabiesPage from './pages/BabiesPage';
 import ClosetPage from './pages/ClosetPage';
@@ -50,6 +51,7 @@ function AppContent() {
         <Route path="/babies" element={<BabiesPage />} />
         <Route path="/family" element={<FamilyPage />} />
         <Route path="/admin/settings" element={<AdminSettingsPage />} />
+        <Route path="/admin/console" element={<AdminConsolePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

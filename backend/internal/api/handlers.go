@@ -435,6 +435,44 @@ func (s *Server) createOutfit(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, outfit)
 }
 
+func (s *Server) updateOutfit(w http.ResponseWriter, r *http.Request) {
+	familyID := currentFamilyID(r)
+	id := chi.URLParam(r, "id")
+	outfit, err := s.store.GetOutfit(r.Context(), familyID, id)
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	var in models.OutfitUpdateInput
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	full := models.OutfitInput{BabyID: outfit.BabyID, WornOn: in.WornOn, Title: in.Title, Occasion: in.Occasion, Weather: in.Weather, Temperature: in.Temperature, Notes: in.Notes, Source: outfit.Source}
+	if err := validateOutfit(&full); err != nil {
+		badRequest(w, err.Error())
+		return
+	}
+	if full.WornOn == "" {
+		full.WornOn = outfit.WornOn
+	}
+	if !recommend.ParseDate(full.WornOn) {
+		badRequest(w, "日期格式需要是 YYYY-MM-DD")
+		return
+	}
+	update := models.OutfitUpdateInput{WornOn: full.WornOn, Title: full.Title, Occasion: full.Occasion, Weather: full.Weather, Temperature: full.Temperature, Notes: full.Notes}
+	if err := s.store.UpdateOutfit(r.Context(), familyID, id, update); err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	updated, err := s.store.GetOutfit(r.Context(), familyID, id)
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	s.logOperation(r, "outfit.update", "outfit", updated.ID, updated.Title, map[string]any{"babyId": updated.BabyID})
+	writeJSON(w, http.StatusOK, updated)
+}
+
 func (s *Server) deleteOutfit(w http.ResponseWriter, r *http.Request) {
 	familyID := currentFamilyID(r)
 	id := chi.URLParam(r, "id")

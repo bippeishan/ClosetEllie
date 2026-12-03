@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="top"><view><view class="eyebrow">TODAY'S OUTFIT</view><view class="title">{{babyName}}的今日搭配</view></view><view class="top-actions"><picker range="{{babies}}" range-key="name" bindchange="selectBaby"><view class="picker">{{babyName || '选择宝宝'}}　⌄</view></picker><button size="mini" bindtap="openFamily">家庭</button><button size="mini" bindtap="openAccount">账户</button><button size="mini" bindtap="openReminders">提醒</button></view></view>
+  <view class="controls">
+    <picker range="{{occasions}}" bindchange="selectOccasion"><view class="chip">{{occasion}}　⌄</view></picker>
+    <picker range="{{weathers}}" bindchange="selectWeather"><view class="chip">{{weather}}　⌄</view></picker>
+    <button size="mini" bindtap="locationWeather" loading="{{weatherLoading}}">定位天气</button>
+    <input class="weather-search" placeholder="搜索城市" value="{{cityQuery}}" bindinput="searchCity" confirm-type="search" bindconfirm="searchCities" />
+    <button size="mini" bindtap="searchCities">搜索</button>
+    <view wx:if="{{cityResults.length}}" class="city-results"><view wx:for="{{cityResults}}" wx:key="id" class="city-result" bindtap="selectCity" data-index="{{index}}">{{item.name}} · {{item.admin1 || item.country}}</view></view>
+    <view wx:if="{{weatherLocation}}" class="weather-detail">{{weatherLocation}} · {{weatherDetails.feelsLike}}°体感 · 湿度 {{weatherDetails.humidity}}%</view>
+    <view class="temp"><button bindtap="colder">−</button><text>{{temperature}}°</text><button bindtap="warmer">＋</button></view>
+  </view>
+  <view wx:if="{{suggestion}}" class="panel">
+    <view class="title">{{suggestion.title}}</view><view class="muted">{{suggestion.summary}} · 平均保暖 {{suggestion.warmth}} 级</view>
+    <view wx:for="{{suggestion.items}}" wx:key="id" class="item">
+      <image wx:if="{{item.imageUrl}}" class="thumb" src="{{item.imageUrl}}" mode="aspectFill" />
+      <view class="item-main"><view>{{item.name}}</view><view class="muted">{{item.category}} · {{item.color}} · {{item.size}}</view></view>
+      <button size="mini" data-id="{{item.id}}" bindtap="replace">换</button>
+      <button size="mini" data-id="{{item.id}}" bindtap="toggleLock">{{item.locked ? '锁定' : '锁'}}</button>
+    </view>
+    <view wx:for="{{suggestion.tips}}" wx:key="*this" class="tip">· {{item}}</view>
+    <view class="actions"><button class="primary" bindtap="save">就穿这套</button><button bindtap="refresh">换一套</button></view>
+    <view class="feedback"><text>穿着感受</text><button size="mini" data-value="喜欢" bindtap="feedback">喜欢</button><button size="mini" data-value="不喜欢" bindtap="feedback">不喜欢</button><button size="mini" data-value="太热" bindtap="feedback">太热</button><button size="mini" data-value="太冷" bindtap="feedback">太冷</button></view>
+  </view>
+  <view wx:else class="panel empty">{{message || '衣橱里还没有可推荐的衣物'}}</view>
+</view>
