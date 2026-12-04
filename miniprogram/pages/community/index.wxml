@@ -1,0 +1,14 @@
+<view class="page {{themeClass}}">
+  <view class="top"><view><view class="eyebrow">COMMUNITY</view><view class="title">穿搭灵感</view><view class="muted">分享衣橱里的小故事，也看看别人的日常</view></view></view>
+  <view class="panel publish"><view class="section-title">发布内容</view><picker range="{{typeLabels}}" bindchange="chooseType"><view class="field">{{type === 'outfit' ? '穿搭灵感' : '成长记录'}}　⌄</view></picker>
+    <input class="input" placeholder="写一个标题" value="{{title}}" data-key="title" bindinput="input" />
+    <textarea class="textarea" placeholder="说说这套穿搭或这段成长记录吧（可选）" value="{{body}}" data-key="body" bindinput="input" />
+    <picker wx:if="{{type === 'outfit'}}" range="{{outfits}}" range-key="title" value="{{outfitIndex}}" bindchange="chooseOutfit"><view class="field">关联穿搭：{{outfits.length ? outfits[outfitIndex].title || outfits[outfitIndex].wornOn : '暂无穿搭记录'}}　⌄</view></picker>
+    <picker wx:if="{{type === 'growth'}}" range="{{babies}}" range-key="name" value="{{babyIndex}}" bindchange="chooseBaby"><view class="field">成员：{{babies.length ? babies[babyIndex].name : '暂无成员'}}　⌄</view></picker>
+    <button class="secondary" bindtap="chooseImage">{{imageUrl ? '已选择图片' : '添加图片'}}</button>
+    <button class="primary" loading="{{publishing}}" bindtap="publish">发布到社区</button>
+  </view>
+  <view class="controls"><picker range="{{filterLabels}}" bindchange="chooseFilter"><view class="chip">筛选：{{filter === 'all' ? '全部' : filter === 'outfit' ? '穿搭灵感' : '成长记录'}}　⌄</view></picker><button size="mini" class="secondary" bindtap="toggleMine">{{myOnly ? '查看全部' : '我的发布'}}</button></view>
+  <view wx:if="{{!loading && !posts.length}}" class="empty panel">还没有公开内容，发布第一条分享吧。</view>
+  <view wx:for="{{posts}}" wx:key="id" wx:if="{{(filter === 'all' || item.postType === filter)}}" class="panel post"><view class="post-meta"><text class="avatar">{{item.postType === 'growth' ? '🌱' : '👕'}}</text><view><view class="title small">{{item.title}}</view><view class="muted">{{item.authorName}} · {{item.createdAt}}</view></view></view><view wx:if="{{item.body}}" class="post-body">{{item.body}}</view><view wx:if="{{item.imageUrl}}" class="post-image-wrap"><image class="post-image" src="{{imageUrl(item.imageUrl)}}" mode="widthFix" /></view><view class="post-footer"><button size="mini" class="like {{item.liked ? 'liked' : ''}}" data-index="{{index}}" bindtap="like">{{item.liked ? '♥' : '♡'}} {{item.likesCount}}</button><button wx:if="{{!item.isMine}}" size="mini" bindtap="report" data-index="{{index}}">举报</button><button wx:if="{{item.isMine}}" size="mini" bindtap="remove" data-index="{{index}}">撤回</button></view></view>
+</view>

@@ -1,6 +1,7 @@
 export const API_BASE = 'https://REPLACE_WITH_API_HOST';
 
 export interface User { id: string; name: string; email: string; }
+export interface CommunityPost { id: string; authorId: string; authorName: string; postType: 'outfit' | 'growth'; title: string; body: string; imageUrl: string; outfitId?: string; babyId?: string; likesCount: number; liked: boolean; isMine: boolean; createdAt: string; }
 export interface Family { id: string; name: string; role: 'owner' | 'editor' | 'viewer'; createdAt?: string; }
 export interface AuthPayload { user: User; family: Family; }
 export interface FamilyMember { userId: string; email: string; name: string; avatar: string; role: Family['role']; joinedAt: string; }
@@ -54,6 +55,12 @@ export const api = {
   removeGarment: (id: string) => request<void>(`/api/garments/${id}`, 'DELETE'),
   recognize: (imageUrl: string) => request<{ category: string; color: string; pattern: string; fit: string }>('/api/garments/recognize', 'POST', { imageUrl }),
   outfits: (babyId: string) => request<Outfit[]>(`/api/outfits/?baby_id=${encodeURIComponent(babyId)}&limit=50`),
+  communityPosts: () => request<CommunityPost[]>('/api/community/posts'),
+  myCommunityPosts: () => request<CommunityPost[]>('/api/community/my'),
+  createCommunityPost: (data: Record<string, unknown>) => request<CommunityPost>('/api/community/posts', 'POST', data),
+  removeCommunityPost: (id: string) => request<void>(`/api/community/posts/${id}`, 'DELETE'),
+  likeCommunityPost: (id: string) => request<CommunityPost>(`/api/community/posts/${id}/like`, 'POST'),
+  reportCommunityPost: (id: string, reason: string) => request<void>(`/api/community/posts/${id}/report`, 'POST', { reason }),
   saveOutfit: (data: Record<string, unknown>) => request<Outfit>('/api/outfits/', 'POST', data),
   removeOutfit: (id: string) => request<void>(`/api/outfits/${id}`, 'DELETE'),
   updateOutfit: (id: string, data: Record<string, unknown>) => request<Outfit>(`/api/outfits/${id}`, 'PUT', data),
@@ -64,4 +71,5 @@ export const api = {
   },
 };
 
+export function uploadImage(filePath: string): Promise<string> { const token = wx.getStorageSync('sessionToken') as string; return new Promise((resolve, reject) => wx.uploadFile({ url: `${API_BASE}/api/uploads`, filePath, name: 'file', header: token ? { Authorization: `Bearer ${token}` } : {}, success(response) { if (response.statusCode >= 200 && response.statusCode < 300) { try { resolve((JSON.parse(response.data) as { url: string }).url); } catch { reject(new Error('图片响应格式不正确')); } } else reject(new Error('图片上传失败')); }, fail() { reject(new Error('图片上传失败')); } })); }
 export function imageUrl(path: string): string { if (!path) return ''; return path.startsWith('http') ? path : `${API_BASE}${path}`; }

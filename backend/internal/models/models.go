@@ -5,6 +5,24 @@ import (
 	"time"
 )
 
+type CommunityPost struct {
+	ID         string    `json:"id"`
+	AuthorID   string    `json:"authorId"`
+	AuthorName string    `json:"authorName"`
+	PostType   string    `json:"postType"`
+	Title      string    `json:"title"`
+	Body       string    `json:"body"`
+	ImageURL   string    `json:"imageUrl"`
+	OutfitID   *string   `json:"outfitId"`
+	BabyID     *string   `json:"babyId"`
+	LikesCount int       `json:"likesCount"`
+	Liked      bool      `json:"liked"`
+	IsMine     bool      `json:"isMine"`
+	CreatedAt  time.Time `json:"createdAt"`
+}
+type CommunityReportInput struct {
+	Reason string `json:"reason"`
+}
 type AdminOverview struct {
 	Users                   int `json:"users"`
 	Families                int `json:"families"`

@@ -102,7 +102,11 @@ func (s *Server) Router() http.Handler {
 		r.Get("/api/wardrobe/capacity", s.getWardrobeCapacity)
 		r.Post("/api/wardrobe/capacity/expand", s.expandWardrobe)
 		r.Get("/api/suggest", s.suggest)
-		r.Get("/api/stats", s.stats)
+		r.Get("/api/community/posts", s.listCommunityPosts)
+		r.Get("/api/community/my", s.myCommunityPosts)
+		r.Post("/api/community/posts", s.createCommunityPost)
+		r.Delete("/api/community/posts/{id}", s.deleteCommunityPost)
+		r.Post("/api/community/posts/{id}/report", s.reportCommunityPost)
 		r.Post("/api/events", s.trackEvent)
 	})
 

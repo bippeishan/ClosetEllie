@@ -1,0 +1,12 @@
+.publish .field, .publish .input, .publish .textarea { box-sizing: border-box; width: 100%; margin: 18rpx 0; padding: 20rpx; border: 1rpx solid #e9e2d7; border-radius: 16rpx; background: #fffdf9; font-size: 26rpx; }
+.publish .textarea { min-height: 150rpx; }
+.post { padding: 28rpx; }
+.post-meta { display: flex; align-items: center; gap: 18rpx; }
+.post-meta .avatar { font-size: 38rpx; }
+.title.small { font-size: 29rpx; }
+.post-body { padding: 22rpx 0; line-height: 1.7; color: #514b43; }
+.post-image-wrap { margin-top: 18rpx; overflow: hidden; border-radius: 14rpx; background: #f4efe7; }
+.post-image { display: block; width: 100%; max-height: 520rpx; }
+.post-footer { display: flex; justify-content: flex-end; }
+.like { color: #827a70; background: #f8f5ef; }
+.like.liked { color: #bd5960; background: #fbe4e4; }

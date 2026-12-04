@@ -9,6 +9,7 @@
     "pages/family/index",
     "pages/account/index",
     "pages/reminders/index",
+    "pages/community/index",
     "pages/garment-form/index"
   ],
   "window": {
@@ -26,6 +27,7 @@
       { "pagePath": "pages/home/index", "text": "今日" },
       { "pagePath": "pages/babies/index", "text": "成员" },
       { "pagePath": "pages/closet/index", "text": "衣橱" },
+      { "pagePath": "pages/community/index", "text": "社区" },
       { "pagePath": "pages/outfits/index", "text": "日记" }
     ]
   },
