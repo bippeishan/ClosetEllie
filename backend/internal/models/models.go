@@ -5,6 +5,17 @@ import (
 	"time"
 )
 
+type VideoRewardClaim struct {
+	ReferenceID string `json:"referenceId"`
+	Mode        string `json:"mode"`
+}
+type VideoRewardStatus struct {
+	RewardAmount int64 `json:"rewardAmount"`
+	DailyLimit   int   `json:"dailyLimit"`
+	ClaimedToday int   `json:"claimedToday"`
+	Available    bool  `json:"available"`
+	Development  bool  `json:"development"`
+}
 type CommunityPost struct {
 	ID         string    `json:"id"`
 	AuthorID   string    `json:"authorId"`

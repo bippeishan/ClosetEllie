@@ -6,7 +6,8 @@
     <view class="metric"><text>剩余容量</text><text>{{capacity.freeSlots}} 格</text></view>
     <view class="metric"><text>扩容获得</text><text>{{capacity.purchasedSlots}} 格</text></view>
   </view>
-  <view wx:if="{{account}}" class="panel balance">
+  <view wx:if="{{videoReward}}" class="panel video-reward"><view><view class="title">看视频获取元宝</view><view class="muted">开发模式：模拟视频完成后领取奖励</view><view class="muted">今日已领取 {{videoReward.claimedToday}} / {{videoReward.dailyLimit}} 次，每次 {{videoReward.rewardAmount}} 元宝</view></view><button class="primary" disabled="{{!videoReward.available}}" bindtap="claimVideoReward">{{videoReward.available ? '模拟观看并领取' : '今日已领完'}}</button></view>
+
     <view class="muted">元宝余额</view><view class="balance-value">{{account.balance}} <text>元宝</text></view>
     <view class="expand-row"><input class="field" type="number" value="{{slots}}" bindinput="input"/><text>扩容格数</text><button class="primary" bindtap="expand">确认扩容</button></view>
     <view class="muted">每格当前 {{capacity.nextSlotPrice}} 元宝起，阶梯计价</view>

@@ -99,6 +99,8 @@ func (s *Server) Router() http.Handler {
 		r.Get("/api/weather/search", s.searchWeatherCities)
 		r.Get("/api/yuanbao/account", s.getYuanbaoAccount)
 		r.Get("/api/yuanbao/ledger", s.listYuanbaoLedger)
+		r.Get("/api/yuanbao/video-reward/status", s.videoRewardStatus)
+		r.Post("/api/yuanbao/video-reward/claim", s.claimVideoReward)
 		r.Get("/api/wardrobe/capacity", s.getWardrobeCapacity)
 		r.Post("/api/wardrobe/capacity/expand", s.expandWardrobe)
 		r.Get("/api/suggest", s.suggest)

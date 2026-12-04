@@ -16,7 +16,7 @@ export interface WeatherLocation { id: number; name: string; latitude: number; l
 export interface SizeReminder { garmentId: string; name: string; size: string; level: 'tooSmall' | 'nearLimit'; reason: string; }
 export interface WardrobeCapacity { usedSlots: number; freeSlots: number; purchasedSlots: number; totalSlots: number; nextSlotPrice: number; }
 export interface YuanbaoAccount { balance: number; updatedAt: string; }
-export interface YuanbaoLedgerEntry { id: string; amount: number; direction: 'earn' | 'spend'; source: string; referenceId: string; balanceAfter: number; description: string; createdAt: string; }
+export interface VideoRewardStatus { rewardAmount: number; dailyLimit: number; claimedToday: number; available: boolean; development: boolean; }
 
 export function request<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET', data?: unknown): Promise<T> {
   const token = wx.getStorageSync('sessionToken') as string;
@@ -43,6 +43,8 @@ export const api = {
   expandWardrobe: (slots: number) => request<{ capacity: WardrobeCapacity; cost: number }>('/api/wardrobe/capacity/expand', 'POST', { slots }),
   yuanbao: () => request<YuanbaoAccount>('/api/yuanbao/account'),
   yuanbaoLedger: () => request<YuanbaoLedgerEntry[]>('/api/yuanbao/ledger'),
+  videoRewardStatus: () => request<VideoRewardStatus>('/api/yuanbao/video-reward/status'),
+  claimVideoReward: (referenceId: string, mode: 'development' | 'wechat_rewarded_video' = 'development') => request<{ account: YuanbaoAccount; credited: boolean }>('/api/yuanbao/video-reward/claim', 'POST', { referenceId, mode }),
   babies: () => request<Baby[]>('/api/babies/'),
   createBaby: (data: Record<string, unknown>) => request<Baby>('/api/babies/', 'POST', data),
   updateBaby: (id: string, data: Record<string, unknown>) => request<Baby>(`/api/babies/${id}`, 'PUT', data),

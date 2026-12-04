@@ -31,6 +31,41 @@ func (s *Server) listYuanbaoLedger(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, entries)
 }
 
+func (s *Server) videoRewardStatus(w http.ResponseWriter, r *http.Request) {
+	status, err := s.store.GetVideoRewardStatus(r.Context(), currentUser(r).ID)
+	if err != nil {
+		handleStoreError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, status)
+}
+
+func (s *Server) claimVideoReward(w http.ResponseWriter, r *http.Request) {
+	var in models.VideoRewardClaim
+	if !decodeJSON(w, r, &in) {
+		return
+	}
+	in.ReferenceID = strings.TrimSpace(in.ReferenceID)
+	if !validUUID(in.ReferenceID) {
+		badRequest(w, "奖励凭证不正确")
+		return
+	}
+	if in.Mode != "development" && in.Mode != "wechat_rewarded_video" {
+		badRequest(w, "奖励模式不正确")
+		return
+	}
+	account, credited, err := s.store.ClaimVideoReward(r.Context(), currentUser(r).ID, in.ReferenceID)
+	if err != nil {
+		if strings.Contains(err.Error(), "今日视频奖励") {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
+		handleStoreError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"account": account, "credited": credited})
+}
+
 func (s *Server) getWardrobeCapacity(w http.ResponseWriter, r *http.Request) {
 	capacity, err := s.store.GetWardrobeCapacity(r.Context(), currentUser(r).ID, currentFamilyID(r))
 	if err != nil {

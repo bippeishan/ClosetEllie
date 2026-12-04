@@ -88,6 +88,8 @@ button::after { border: 0; }
 .refresh { width: 100%; }
 .progress { height: 18rpx; overflow: hidden; border-radius: 999rpx; background: #eee8e1; }
 .progress-fill { height: 100%; border-radius: inherit; background: #b9785b; }
+.video-reward { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; }
+.video-reward .muted { margin-top: 8rpx; }
 .balance { background: #fff8e7; }
 .balance-value { margin: 12rpx 0 20rpx; color: #a56c28; font-size: 54rpx; font-weight: 700; }
 .balance-value text { font-size: 22rpx; font-weight: 400; }
