@@ -8,6 +8,18 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+func (s *Store) GetUserByWechatOpenID(ctx context.Context, openID string) (models.User, error) {
+	var u models.User
+	err := s.pool.QueryRow(ctx, `SELECT id::text,email,name,avatar,is_platform_admin,created_at FROM users WHERE wechat_openid=$1`, openID).Scan(&u.ID, &u.Email, &u.Name, &u.Avatar, &u.IsPlatformAdmin, &u.CreatedAt)
+	return u, err
+}
+
+func (s *Store) CreateWechatUser(ctx context.Context, openID, name, passwordHash string) (models.User, error) {
+	var u models.User
+	email := "wx_" + openID + "@wechat.local"
+	err := s.pool.QueryRow(ctx, `INSERT INTO users(email,name,password_hash,wechat_openid) VALUES($1,$2,$3,$4) RETURNING id::text,email,name,avatar,is_platform_admin,created_at`, email, name, passwordHash, openID).Scan(&u.ID, &u.Email, &u.Name, &u.Avatar, &u.IsPlatformAdmin, &u.CreatedAt)
+	return u, err
+}
 func (s *Store) CreateUser(ctx context.Context, email, name, passwordHash string) (models.User, error) {
 	var u models.User
 	err := s.pool.QueryRow(ctx, `

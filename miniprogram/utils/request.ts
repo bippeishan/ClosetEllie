@@ -28,6 +28,7 @@ function authRequest(path: string, data: Record<string, string>): Promise<AuthPa
 }
 
 export const api = {
+  wechatLogin: (code: string) => authRequest('/api/auth/wechat/login', { code }),
   login: (email: string, password: string) => authRequest('/api/auth/login', { email, password }),
   register: (email: string, password: string, name: string, inviteCode = '') => authRequest('/api/auth/register', { email, password, name, inviteCode }),
   forgotPassword: (email: string) => request<{ message: string }>('/api/auth/password/forgot', 'POST', { email }),

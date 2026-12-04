@@ -39,7 +39,9 @@ page { background: #f8f5ef; color: #332f2a; font-family: -apple-system, BlinkMac
 .login .subtitle { margin-bottom: 64rpx; }
 .field { margin: 20rpx 0; padding: 26rpx 22rpx; border-radius: 16rpx; background: #fffdf9; font-size: 27rpx; }
 .login .primary { margin-top: 28rpx; }
-.auth-modes { display: flex; gap: 12rpx; margin: 20rpx 0; }
+.wechat-login { margin: 20rpx 0 30rpx; }
+.wechat-button { color: #fff; background: #25a449; border-radius: 12rpx; }
+.wechat-login .hint { margin-top: 12rpx; line-height: 1.5; }
 .auth-modes button { flex: 1; }
 .link-button { margin-top: 18rpx; color: #b9785b; background: transparent; }
 .auth-modes button { flex: 1; }

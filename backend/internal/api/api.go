@@ -43,7 +43,7 @@ func (s *Server) Router() http.Handler {
 
 	// Auth endpoints are public; everything else requires a session.
 	r.Post("/api/auth/register", s.register)
-	r.Post("/api/auth/login", s.login)
+	r.Post("/api/auth/wechat/login", s.wechatLogin)
 	r.Post("/api/auth/password/forgot", s.requestPasswordReset)
 	r.Post("/api/auth/password/reset", s.resetPassword)
 	r.Post("/api/auth/logout", s.logout)

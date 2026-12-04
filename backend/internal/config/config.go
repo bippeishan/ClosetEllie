@@ -20,6 +20,8 @@ type Config struct {
 	SessionTTLHours    int64
 	PlatformAdminEmail string
 	PublicAppURL       string
+	WeChatAppID        string
+	WeChatAppSecret    string
 }
 
 func Load() Config {
@@ -35,6 +37,8 @@ func Load() Config {
 		SessionTTLHours:    envInt("SESSION_TTL_HOURS", 24*30),
 		PlatformAdminEmail: strings.ToLower(env("PLATFORM_ADMIN_EMAIL", "")),
 		PublicAppURL:       strings.TrimRight(env("PUBLIC_APP_URL", "http://localhost:5193"), "/"),
+		WeChatAppID:        env("WECHAT_APP_ID", ""),
+		WeChatAppSecret:    env("WECHAT_APP_SECRET", ""),
 	}
 	for _, origin := range strings.Split(env("ALLOWED_ORIGINS", "http://localhost:5193,http://127.0.0.1:5193"), ",") {
 		if origin = strings.TrimSpace(origin); origin != "" {

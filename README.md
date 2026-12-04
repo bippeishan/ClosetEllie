@@ -270,6 +270,8 @@ Base URL：`http://localhost:8130`（Vite / Nginx 都会代理 `/api` 与 `/uplo
 | `API_PORT` / `WEB_PORT` | `8130` / `8131` | Docker 完整栈的宿主机端口 |
 | `COOKIE_SECURE` | `0` | 生产 HTTPS 设为 `1` |
 | `SESSION_TTL_HOURS` | `720` | 登录会话有效期（小时） |
+| `WECHAT_APP_ID` | 空 | 微信小程序 AppID，配置后启用微信登录 |
+| `WECHAT_APP_SECRET` | 空 | 微信小程序 AppSecret |
 | `PLATFORM_ADMIN_EMAIL` | 空 | 启动时提升该邮箱为平台管理员 |
 | `PUBLIC_APP_URL` | `http://localhost:5193` | 找回密码邮件中的前端链接地址 |
 
